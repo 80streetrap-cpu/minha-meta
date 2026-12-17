@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Minha Meta 🎯</title>
+<meta name="theme-color" content="#060505">
+<meta name="description" content="Meta de poupança da casa: cada um juntando rumo aos 10 mil no ano.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Minha Meta">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #fff; min-height: 100vh; position: relative;
+    background-color: #060505;
+    background-image:
+      radial-gradient(640px 320px at 0% -40px, rgba(255,180,0,.20), rgba(255,180,0,0) 60%),
+      radial-gradient(640px 320px at 100% -40px, rgba(255,180,0,.20), rgba(255,180,0,0) 60%),
+      radial-gradient(860px 340px at 50% 108%, rgba(255,170,0,.16), rgba(255,170,0,0) 62%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.016) 0 2px, rgba(0,0,0,0) 2px 4px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.016) 0 2px, rgba(0,0,0,0) 2px 4px);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 18px 14px 46px; }
+  button { font-family: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- topo / meta grande ---------- */
+  .hero { text-align: center; padding: 8px 6px 4px; }
+  .crown { width: 44px; height: 32px; margin: 0 auto 2px; display: block;
+    filter: drop-shadow(0 2px 8px rgba(246,201,69,.45)); }
+  .heroTitle { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 6px;
+    text-transform: uppercase; color: #f6c945; text-indent: 6px; }
+  .heroRule { display: flex; align-items: center; gap: 10px; margin: 10px 18px 2px; }
+  .heroRule::before, .heroRule::after { content: ""; flex: 1; height: 2px; border-radius: 2px; }
+  .heroRule::before { background: linear-gradient(90deg, rgba(217,165,33,0), #d9a521); }
+  .heroRule::after { background: linear-gradient(90deg, #d9a521, rgba(217,165,33,0)); }
+  .heroRule span { color: #d9a521; font-size: 11px; }
+  .metaBigRow { display: flex; align-items: flex-start; justify-content: center; gap: 6px; }
+  .metaCur { font-size: 22px; font-weight: 800; color: #f6c945; margin-top: 20px; letter-spacing: 1px; }
+  .metaBig { font-size: clamp(64px, 19vw, 96px); line-height: 1.02; font-weight: 900;
+    letter-spacing: 1px; font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff6d8 0%, #f6c945 38%, #d9a521 62%, #9a720f 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 14px rgba(246,201,69,.28)); }
+  .metaEdit { margin-top: 22px; width: 34px; height: 34px; border-radius: 50%; flex: none;
+    background: rgba(20,20,20,.85); border: 1.5px solid rgba(246,201,69,.7);
+    color: #f6c945; font-size: 15px; cursor: pointer; }
+  .metaSub { margin: 2px 0 0; color: #d8d2c2; font-size: 13.5px; letter-spacing: .4px; }
+  .statusPill { display: inline-block; margin-top: 12px; padding: 5px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; letter-spacing: .6px;
+    color: #f6c945; background: rgba(20,18,10,.8); border: 1px solid rgba(246,201,69,.45); }
+  .statusPill.warn { color: #ffb199; border-color: rgba(255,120,90,.55); }
+
+  /* ---------- cartões das pessoas ---------- */
+  .people { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .person { position: relative; border-radius: 18px; padding: 16px 16px 14px;
+    background: linear-gradient(165deg, rgba(38,34,24,.92), rgba(14,13,11,.96) 55%);
+    border: 1.5px solid rgba(246,201,69,.55);
+    box-shadow: 0 10px 26px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,240,200,.14);
+    animation: rise .55s ease both; }
+  .person:nth-child(2) { animation-delay: .07s; }
+  .person:nth-child(3) { animation-delay: .14s; }
+  .person:nth-child(4) { animation-delay: .21s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .personTop { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; color: #1a1405;
+    background: radial-gradient(circle at 35% 28%, #ffe9a8, #f6c945 55%, #b8860b);
+    border: 2px solid rgba(255,240,200,.75);
+    box-shadow: 0 0 14px rgba(246,201,69,.4), inset 0 -3px 6px rgba(120,80,0,.45); }
+  .personName { font-size: 20px; font-weight: 800; letter-spacing: .4px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
+  .personSaved { margin-left: auto; text-align: right; flex: none; }
+  .personSaved .v { font-size: 20px; font-weight: 900; color: #2bff7e;
+    text-shadow: 0 0 12px rgba(43,255,126,.35); font-variant-numeric: tabular-nums; }
+  .personSaved .l { font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px;
+    text-transform: uppercase; color: #b9b2a0; }
+  .barRow { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .barTrack { flex: 1; min-width: 0; height: 16px; border-radius: 999px; overflow: hidden;
+    background: linear-gradient(180deg, #000, #171512);
+    border: 1px solid rgba(246,201,69,.4);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.9); }
+  .barFill { height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(180deg, #5cff9d 0%, #12d95e 45%, #057a30 100%);
+    box-shadow: 0 0 14px rgba(43,255,126,.55), inset 0 1px 0 rgba(255,255,255,.5);
+    transition: width 1s cubic-bezier(.22,.9,.28,1); }
+  .barPct { flex: none; min-width: 52px; text-align: right; font-size: 16px; font-weight: 900;
+    color: #2bff7e; font-variant-numeric: tabular-nums; }
+  .personFoot { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px;
+    font-size: 13px; color: #cfc9b8; }
+  .personFoot b { color: #fff; font-variant-numeric: tabular-nums; }
+  .personFoot .casa b { color: #ff8a7a; }
+  .metaBatida { color: #f6c945; font-weight: 800; }
+
+  /* ---------- botões de lançamento (só admin) ---------- */
+  .actions { display: flex; gap: 12px; margin-top: 20px; }
+  .bigBtn { flex: 1; min-width: 0; position: relative; border-radius: 16px; padding: 16px 8px;
+    cursor: pointer; font-size: 16.5px; font-weight: 900; letter-spacing: 1.2px;
+    text-transform: uppercase; color: #fff8e6;
+    text-shadow: 0 1px 3px rgba(0,0,0,.65);
+    border: 1.5px solid rgba(246,201,69,.85);
+    box-shadow: 0 10px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,244,205,.55),
+      inset 0 -10px 18px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.35); }
+  .bigBtn::after { content: ""; position: absolute; inset: 3px; border-radius: 12px;
+    border: 1px solid rgba(255,233,168,.35); pointer-events: none; }
+  .bigBtn:active { transform: translateY(1px); }
+  .bigBtn.guardado { background:
+      radial-gradient(120% 150% at 50% -30%, rgba(92,255,157,.5), rgba(92,255,157,0) 55%),
+      linear-gradient(180deg, #0e7a38 0%, #065c28 52%, #033d1a 100%); }
+  .bigBtn.gasto { background:
+      radial-gradient(120% 150% at 50% -30%, rgba(255,138,122,.45), rgba(255,138,122,0) 55%),
+      linear-gradient(180deg, #8f1420 0%, #6d0d18 52%, #45060d 100%); }
+
+  /* ---------- painéis / histórico ---------- */
+  .panel { margin-top: 22px; border-radius: 18px; padding: 14px 16px 12px;
+    background: linear-gradient(165deg, rgba(32,29,20,.9), rgba(13,12,10,.96) 60%);
+    border: 1.5px solid rgba(246,201,69,.5);
+    box-shadow: 0 10px 26px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,240,200,.12); }
+  .panelHead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .panelHead h2 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 2.4px;
+    text-transform: uppercase; color: #f6c945; white-space: nowrap; }
+  .panelHead .line { flex: 1; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, #d9a521, rgba(217,165,33,0)); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .chip { border-radius: 999px; padding: 7px 15px; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; color: #e8e2d0; background: rgba(255,255,255,.05);
+    border: 1.5px solid rgba(246,201,69,.4); }
+  .chip.sel { color: #1a1405; background: linear-gradient(180deg, #ffe9a8, #f6c945 60%, #d9a521);
+    border-color: #ffe9a8; }
+  .txRow { display: flex; align-items: center; gap: 11px; padding: 11px 2px;
+    border-top: 1px solid rgba(246,201,69,.16); min-width: 0; }
+  .txRow:first-of-type { border-top: none; }
+  .txDot { width: 34px; height: 34px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .txDot.guardado { background: rgba(9,180,74,.18); border: 1.5px solid rgba(43,255,126,.6); }
+  .txDot.gasto { background: rgba(229,16,31,.16); border: 1.5px solid rgba(255,106,94,.6); }
+  .txMain { flex: 1; min-width: 0; }
+  .txTitle { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; }
+  .txSub { font-size: 12.5px; color: #b9b2a0; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; }
+  .txVal { flex: none; font-size: 15.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .txVal.guardado { color: #2bff7e; }
+  .txVal.gasto { color: #ff6f61; }
+  .txBtns { display: flex; gap: 6px; flex: none; }
+  .iconBtn { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 14px;
+    background: rgba(255,255,255,.05); border: 1.5px solid rgba(246,201,69,.45); color: #f6c945; }
+  .iconBtn.del { color: #ff8a7a; border-color: rgba(255,120,90,.5); }
+  .empty { text-align: center; color: #b9b2a0; font-size: 14px; padding: 18px 8px 14px; line-height: 1.55; }
+
+  /* ---------- gerenciar (só admin) ---------- */
+  .manageRow { display: flex; gap: 9px; margin-top: 10px; }
+  .manageRow input { flex: 1; min-width: 0; }
+  .goldBtn { border-radius: 12px; padding: 11px 16px; cursor: pointer; flex: none;
+    font-size: 14.5px; font-weight: 800; color: #1a1405;
+    background: linear-gradient(180deg, #ffe9a8, #f6c945 60%, #d9a521);
+    border: 1.5px solid #ffe9a8; box-shadow: 0 6px 16px rgba(246,201,69,.28); }
+  .ghostBtn { border-radius: 12px; padding: 11px 16px; cursor: pointer; flex: none;
+    font-size: 14.5px; font-weight: 700; color: #f6c945;
+    background: rgba(255,255,255,.04); border: 1.5px solid rgba(246,201,69,.55); }
+  .manageList { margin-top: 6px; }
+  .manageItem { display: flex; align-items: center; gap: 10px; padding: 9px 2px;
+    border-top: 1px solid rgba(246,201,69,.16); font-size: 15px; font-weight: 600; }
+  .manageItem:first-child { border-top: none; }
+  .manageItem .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .removeBtn { border-radius: 999px; padding: 6px 13px; cursor: pointer; flex: none;
+    font-size: 12.5px; font-weight: 700; color: #ff8a7a;
+    background: rgba(229,16,31,.1); border: 1.5px solid rgba(255,120,90,.5); }
+  .manageLbl { margin: 16px 0 2px; font-size: 11.5px; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase; color: #b9b2a0; }
+  .manageLbl:first-of-type { margin-top: 2px; }
+
+  /* ---------- rodapé / acesso ---------- */
+  .foot { margin-top: 26px; text-align: center; }
+  .footNote { color: #8f8875; font-size: 12.5px; line-height: 1.6; margin: 0 10px 10px; }
+  .accessBtn { background: none; border: none; cursor: pointer; padding: 8px 14px;
+    color: #a79d84; font-size: 13px; font-weight: 700; letter-spacing: .6px; }
+  .accessBtn b { color: #f6c945; }
+
+  /* ---------- modais ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: flex-end; justify-content: center;
+    background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
+  .overlay.open { display: flex; }
+  .sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+    border-radius: 22px 22px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+    background: linear-gradient(170deg, #211d13, #0d0c0a 55%);
+    border: 1.5px solid rgba(246,201,69,.6); border-bottom: none;
+    box-shadow: 0 -14px 44px rgba(0,0,0,.7);
+    animation: sheetUp .32s cubic-bezier(.22,.9,.28,1) both; }
+  @keyframes sheetUp { from { transform: translateY(36px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .sheet h3 { margin: 0 0 4px; font-size: 18px; font-weight: 900; letter-spacing: .4px; }
+  .sheet .hint { margin: 0 0 14px; color: #b9b2a0; font-size: 13.5px; line-height: 1.5; }
+  .kindToggle { display: flex; gap: 10px; margin-bottom: 14px; }
+  .kindToggle button { flex: 1; border-radius: 13px; padding: 13px 6px; cursor: pointer;
+    font-size: 15.5px; font-weight: 900; color: #cfc9b8;
+    background: rgba(255,255,255,.05); border: 1.5px solid rgba(246,201,69,.4); }
+  .kindToggle button.selG { color: #fff8e6; border-color: rgba(246,201,69,.9);
+    background: radial-gradient(120% 150% at 50% -30%, rgba(92,255,157,.5), rgba(92,255,157,0) 55%),
+      linear-gradient(180deg, #0e7a38, #065c28 55%, #033d1a);
+    box-shadow: inset 0 1px 0 rgba(255,244,205,.5), inset 0 -8px 14px rgba(0,0,0,.4); }
+  .kindToggle button.selR { color: #fff8e6; border-color: rgba(246,201,69,.9);
+    background: radial-gradient(120% 150% at 50% -30%, rgba(255,138,122,.45), rgba(255,138,122,0) 55%),
+      linear-gradient(180deg, #8f1420, #6d0d18 55%, #45060d);
+    box-shadow: inset 0 1px 0 rgba(255,244,205,.5), inset 0 -8px 14px rgba(0,0,0,.4); }
+  label.fld { display: block; margin: 12px 0 5px; font-size: 11.5px; font-weight: 800;
+    letter-spacing: 1.8px; text-transform: uppercase; color: #b9b2a0; }
+  input, select { width: 100%; border-radius: 12px; padding: 13px 14px; font-size: 16.5px;
+    color: #fff; background: rgba(0,0,0,.55);
+    border: 1.5px solid rgba(246,201,69,.5); outline: none; font-family: inherit; }
+  input:focus, select:focus { border-color: #f6c945; box-shadow: 0 0 0 3px rgba(246,201,69,.18); }
+  select option { color: #111; }
+  .sheetBtns { display: flex; gap: 11px; margin-top: 20px; }
+  .sheetBtns button { flex: 1; border-radius: 14px; padding: 15px 6px; cursor: pointer;
+    font-size: 16px; font-weight: 900; }
+  .btnSave { color: #1a1405; background: linear-gradient(180deg, #ffe9a8, #f6c945 60%, #d9a521);
+    border: 1.5px solid #ffe9a8; box-shadow: 0 8px 20px rgba(246,201,69,.3); }
+  .btnCancel { color: #e8e2d0; background: rgba(255,255,255,.05);
+    border: 1.5px solid rgba(246,201,69,.45); }
+  .btnDanger { color: #fff8e6; border: 1.5px solid rgba(246,201,69,.85);
+    background: radial-gradient(120% 150% at 50% -30%, rgba(255,138,122,.45), rgba(255,138,122,0) 55%),
+      linear-gradient(180deg, #8f1420, #6d0d18 55%, #45060d);
+    box-shadow: inset 0 1px 0 rgba(255,244,205,.5), inset 0 -8px 14px rgba(0,0,0,.4); }
+  .formErr { display: none; margin-top: 12px; padding: 10px 13px; border-radius: 11px;
+    font-size: 13.5px; line-height: 1.45; color: #ffb199;
+    background: rgba(229,16,31,.13); border: 1px solid rgba(255,120,90,.5); }
+  .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px); z-index: 80; max-width: 92vw;
+    padding: 12px 20px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
+    color: #1a1405; background: linear-gradient(180deg, #ffe9a8, #f6c945 60%, #d9a521);
+    box-shadow: 0 12px 30px rgba(0,0,0,.6); opacity: 0; pointer-events: none;
+    transition: opacity .3s ease, transform .3s ease; text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- topo: a meta bem grande -->
+  <header class="hero">
+    <svg class="crown" viewBox="0 0 64 46" aria-hidden="true">
+      <defs>
+        <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#f6c945"/>
+          <stop offset="1" stop-color="#b8860b"/>
+        </linearGradient>
+      </defs>
+      <path d="M4 40 L8 14 L22 27 L32 6 L42 27 L56 14 L60 40 Z" fill="url(#goldG)"
+        stroke="#ffe9a8" stroke-width="1.6" stroke-linejoin="round"/>
+      <rect x="4" y="40" width="56" height="4.5" rx="2" fill="url(#goldG)"/>
+      <circle cx="8" cy="11" r="3.4" fill="#f6c945"/><circle cx="32" cy="4" r="3.8" fill="#ffe9a8"/>
+      <circle cx="56" cy="11" r="3.4" fill="#f6c945"/>
+    </svg>
+    <h1 class="heroTitle">Minha Meta</h1>
+    <div class="heroRule"><span>◆</span></div>
+    <div class="metaBigRow">
+      <span class="metaCur">US$</span>
+      <span class="metaBig" id="metaBig">10.000</span>
+      <button class="metaEdit" id="btnEditMeta" hidden title="Editar a meta" aria-label="Editar a meta">✎</button>
+    </div>
+    <p class="metaSub">a meta de cada um juntar no ano 🎯</p>
+    <div><span class="statusPill" id="statusPill">Carregando…</span></div>
+  </header>
+
+  <!-- cartões das pessoas -->
+  <section class="people" id="people"></section>
+
+  <!-- lançar (só o Loy) -->
+  <div class="actions" id="actions" hidden>
+    <button class="bigBtn guardado" id="btnNewGuardado">＋ Guardado</button>
+    <button class="bigBtn gasto" id="btnNewGasto">＋ Gasto</button>
+  </div>
+
+  <!-- histórico -->
+  <section class="panel">
+    <div class="panelHead"><h2>Histórico</h2><div class="line"></div></div>
+    <div class="chips" id="filterChips"></div>
+    <div id="history"></div>
+  </section>
+
+  <!-- gerenciar (só o Loy) -->
+  <section class="panel" id="managePanel" hidden>
+    <div class="panelHead"><h2>Gerenciar</h2><div class="line"></div></div>
+
+    <p class="manageLbl">Pessoas</p>
+    <div class="manageList" id="managePeople"></div>
+    <div class="manageRow">
+      <input id="newPersonName" type="text" placeholder="Nome da pessoa" autocomplete="off">
+      <button class="goldBtn" id="btnAddPerson">Adicionar</button>
+    </div>
+
+    <p class="manageLbl">Categorias de gasto</p>
+    <div class="chips" id="manageCats"></div>
+    <div class="manageRow">
+      <input id="newCatName" type="text" placeholder="Nova categoria" autocomplete="off">
+      <button class="goldBtn" id="btnAddCat">Criar</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p class="footNote" id="footNote">Todo mundo vê a meta e o progresso. Quem lança e edita é só o Loy.</p>
+    <button class="accessBtn" id="btnAccess">🔐 Acesso do <b>Loy</b></button>
+  </footer>
+</div>
+
+<!-- modal: lançamento -->
+<div class="overlay" id="entryOverlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3 id="entryTitle">Novo lançamento</h3>
+    <p class="hint" id="entryHint">Guardado soma na barrinha da meta. Gasto entra nas contas.</p>
+    <div class="kindToggle">
+      <button type="button" id="kindGuardado">💚 Guardado</button>
+      <button type="button" id="kindGasto">🧾 Gasto</button>
+    </div>
+    <label class="fld" for="entryPerson">Quem</label>
+    <select id="entryPerson"></select>
+    <label class="fld" for="entryValue">Valor (US$)</label>
+    <input id="entryValue" type="text" inputmode="decimal" placeholder="500" autocomplete="off">
+    <div id="catWrap" hidden>
+      <label class="fld" for="entryCat">Categoria</label>
+      <select id="entryCat"></select>
+      <div id="newCatWrap" hidden>
+        <label class="fld" for="entryNewCat">Nome da nova categoria</label>
+        <input id="entryNewCat" type="text" placeholder="Ex.: Comida" autocomplete="off">
+      </div>
+    </div>
+    <label class="fld" for="entryDate">Data</label>
+    <input id="entryDate" type="date">
+    <label class="fld" for="entryNote">Observação (opcional)</label>
+    <input id="entryNote" type="text" placeholder="Ex.: passei hoje" autocomplete="off">
+    <div class="formErr" id="entryErr"></div>
+    <div class="sheetBtns">
+      <button class="btnCancel" id="btnEntryCancel">Cancelar</button>
+      <button class="btnSave" id="btnEntrySave">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: meta -->
+<div class="overlay" id="metaOverlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3>Qual é a meta?</h3>
+    <p class="hint">É o valor que cada pessoa quer juntar no ano. Ele aparece bem grande na tela inicial e as barrinhas se ajustam sozinhas.</p>
+    <label class="fld" for="metaValue">Meta por pessoa (US$)</label>
+    <input id="metaValue" type="text" inputmode="decimal" placeholder="10000" autocomplete="off">
+    <div class="formErr" id="metaErr"></div>
+    <div class="sheetBtns">
+      <button class="btnCancel" id="btnMetaCancel">Cancelar</button>
+      <button class="btnSave" id="btnMetaSave">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: login -->
+<div class="overlay" id="loginOverlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3>Acesso do Loy 🔐</h3>
+    <p class="hint">Entre com o seu e-mail e senha pra poder lançar, editar e apagar. Quem não entra só vê — não mexe em nada.</p>
+    <p class="hint" style="color:#d8c98f">☁️ Os dados ficam salvos na nuvem, não no aparelho: trocou de telefone, é só entrar de novo que volta tudo.</p>
+    <label class="fld" for="loginEmail">E-mail</label>
+    <input id="loginEmail" type="email" autocomplete="username" placeholder="seu e-mail">
+    <label class="fld" for="loginPass">Senha</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="sua senha">
+    <div class="formErr" id="loginErr"></div>
+    <div class="sheetBtns">
+      <button class="btnCancel" id="btnLoginCancel">Voltar</button>
+      <button class="btnSave" id="btnLoginGo">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: confirmar -->
+<div class="overlay" id="confirmOverlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3 id="confirmTitle">Tem certeza?</h3>
+    <p class="hint" id="confirmText"></p>
+    <div class="sheetBtns">
+      <button class="btnCancel" id="btnConfirmNo">Não</button>
+      <button class="btnDanger" id="btnConfirmYes">Sim, apagar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+"use strict";
+
+/* ============================================================
+   MINHA META — meta de poupança da casa (Loy, Lúcia, Caio)
+   Todo mundo vê; só o Loy (login) lança, edita e apaga.
+   Dados na nuvem (Firebase RTDB /minhaMeta/dados) — não ficam
+   presos no aparelho: trocou de telefone, entra e volta tudo.
+   ============================================================ */
+
+/*LOGICA-INICIO*/
+/* ---------- lógica pura (sem tela, sem Firebase) ---------- */
+var META_PADRAO = 10000;
+var CATEGORIA_CASA = "Contas da casa";
+
+function dadosPadrao() {
+  return {
+    meta: META_PADRAO,
+    pessoas: {
+      "p-loy":   { nome: "Loy",   ativo: true, ordem: 1 },
+      "p-lucia": { nome: "Lúcia", ativo: true, ordem: 2 },
+      "p-caio":  { nome: "Caio",  ativo: true, ordem: 3 }
+    },
+    categorias: {
+      "c-casa": { nome: CATEGORIA_CASA }
+    },
+    lancamentos: {}
+  };
+}
+
+/* Aceita o que vier da nuvem/cache e devolve sempre um objeto completo. */
+function normalizarDados(raw) {
+  var d = dadosPadrao();
+  if (!raw || typeof raw !== "object") return d;
+  if (typeof raw.meta === "number" && raw.meta > 0) d.meta = raw.meta;
+  if (raw.pessoas && typeof raw.pessoas === "object" && Object.keys(raw.pessoas).length) {
+    d.pessoas = {};
+    Object.keys(raw.pessoas).forEach(function (id) {
+      var p = raw.pessoas[id] || {};
+      if (p.nome) d.pessoas[id] = {
+        nome: String(p.nome),
+        ativo: p.ativo !== false,
+        ordem: typeof p.ordem === "number" ? p.ordem : 99
+      };
+    });
+    if (!Object.keys(d.pessoas).length) d.pessoas = dadosPadrao().pessoas;
+  }
+  if (raw.categorias && typeof raw.categorias === "object" && Object.keys(raw.categorias).length) {
+    d.categorias = {};
+    Object.keys(raw.categorias).forEach(function (id) {
+      var c = raw.categorias[id] || {};
+      if (c.nome) d.categorias[id] = { nome: String(c.nome) };
+    });
+    if (!Object.keys(d.categorias).length) d.categorias = dadosPadrao().categorias;
+  }
+  d.lancamentos = {};
+  if (raw.lancamentos && typeof raw.lancamentos === "object") {
+    Object.keys(raw.lancamentos).forEach(function (id) {
+      var l = raw.lancamentos[id] || {};
+      var valor = Number(l.valor);
+      if (!l.pessoaId || !(valor > 0)) return;
+      d.lancamentos[id] = {
+        pessoaId: String(l.pessoaId),
+        tipo: l.tipo === "gasto" ? "gasto" : "guardado",
+        valor: valor,
+        categoriaId: l.categoriaId ? String(l.categoriaId) : null,
+        data: /^\d{4}-\d{2}-\d{2}$/.test(l.data || "") ? l.data : "2026-01-01",
+        nota: l.nota ? String(l.nota) : "",
+        criadoEm: typeof l.criadoEm === "number" ? l.criadoEm : 0
+      };
+    });
+  }
+  return d;
+}
+
+function pessoasAtivas(d) {
+  return Object.keys(d.pessoas)
+    .filter(function (id) { return d.pessoas[id].ativo; })
+    .sort(function (a, b) {
+      var pa = d.pessoas[a], pb = d.pessoas[b];
+      if (pa.ordem !== pb.ordem) return pa.ordem - pb.ordem;
+      return pa.nome.localeCompare(pb.nome, "pt-BR");
+    })
+    .map(function (id) { return { id: id, nome: d.pessoas[id].nome }; });
+}
+
+function categoriaCasaId(d) {
+  var ids = Object.keys(d.categorias);
+  for (var i = 0; i < ids.length; i++) {
+    if (d.categorias[ids[i]].nome.trim().toLowerCase() === CATEGORIA_CASA.toLowerCase()) return ids[i];
+  }
+  return null;
+}
+
+/* Resumo de uma pessoa: guardado total, % da meta, quanto falta,
+   e as contas da casa do mês informado ("2026-12"). */
+function resumoPessoa(d, pessoaId, mesAtual) {
+  var guardado = 0, casaMes = 0, casaId = categoriaCasaId(d);
+  Object.keys(d.lancamentos).forEach(function (id) {
+    var l = d.lancamentos[id];
+    if (l.pessoaId !== pessoaId) return;
+    if (l.tipo === "guardado") guardado += l.valor;
+    else if (casaId && l.categoriaId === casaId && l.data.slice(0, 7) === mesAtual) casaMes += l.valor;
+  });
+  var meta = d.meta > 0 ? d.meta : META_PADRAO;
+  var pct = guardado / meta * 100;
+  return {
+    guardado: guardado,
+    casaMes: casaMes,
+    pct: pct,
+    pctBarra: Math.min(100, Math.max(0, pct)),
+    falta: Math.max(0, meta - guardado),
+    bateu: guardado >= meta
+  };
+}
+
+/* Lançamentos visíveis (pessoas ativas), mais novos primeiro. */
+function lancamentosVisiveis(d, filtroPessoaId) {
+  var ativas = {};
+  pessoasAtivas(d).forEach(function (p) { ativas[p.id] = true; });
+  return Object.keys(d.lancamentos)
+    .filter(function (id) {
+      var l = d.lancamentos[id];
+      if (!ativas[l.pessoaId]) return false;
+      if (filtroPessoaId && filtroPessoaId !== "todas" && l.pessoaId !== filtroPessoaId) return false;
+      return true;
+    })
+    .sort(function (a, b) {
+      var la = d.lancamentos[a], lb = d.lancamentos[b];
+      if (la.data !== lb.data) return la.data < lb.data ? 1 : -1;
+      return (lb.criadoEm || 0) - (la.criadoEm || 0);
+    })
+    .map(function (id) {
+      var l = d.lancamentos[id];
+      return { id: id, pessoaId: l.pessoaId, tipo: l.tipo, valor: l.valor,
+        categoriaId: l.categoriaId, data: l.data, nota: l.nota, criadoEm: l.criadoEm };
+    });
+}
+
+/* "500" / "500,50" / "1.234,56" / "1234.56" / "US$ 500" -> número ou NaN */
+function parseValor(txt) {
+  if (typeof txt === "number") return txt;
+  var s = String(txt == null ? "" : txt).replace(/[^\d.,-]/g, "").trim();
+  if (!s) return NaN;
+  if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  var n = Number(s);
+  return isFinite(n) ? n : NaN;
+}
+
+function fmtUS(n) {
+  var v = Number(n) || 0;
+  var s = Math.abs(v).toFixed(2).split(".");
+  s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return (v < 0 ? "-" : "") + "US$ " + s[0] + "," + s[1];
+}
+function fmtMeta(n) { /* número grande da meta: 10.000 (sem centavos se redondo) */
+  var v = Number(n) || 0;
+  if (Math.round(v) === v) return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return fmtUS(v).replace("US$ ", "");
+}
+function fmtPct(p) {
+  var v = Math.round(p * 10) / 10;
+  return (v % 1 === 0 ? String(v) : String(v).replace(".", ",")) + "%";
+}
+function fmtData(iso) {
+  var p = String(iso || "").split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+}
+function hojeISO(agora) {
+  var d = agora || new Date();
+  var m = String(d.getMonth() + 1).padStart(2, "0");
+  var dia = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + dia;
+}
+/*LOGICA-FIM*/
+
+/* ---------- estado do app ---------- */
+var ADMIN_EMAIL = "loytattoo@hotmail.com";
+var LS_CACHE = "minhaMetaCacheV1";
+var dados = dadosPadrao();
+var usuario = null;
+var ehAdmin = false;
+var filtro = "todas";
+var tipoLanc = "guardado";
+var editandoId = null;
+var confirmCb = null;
+var dbRef = null, auth = null, sdkOk = false;
+var servidorRespondeu = false;   /* já veio algo (ou erro) da nuvem */
+var acessoNegado = false;        /* regras ainda não liberaram leitura */
+var seedTentado = false;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function novoId(prefixo) {
+  return prefixo + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+}
+
+/* ---------- cache local (abertura instantânea / offline) ---------- */
+function lerCache() {
+  try {
+    var raw = localStorage.getItem(LS_CACHE);
+    if (raw) dados = normalizarDados(JSON.parse(raw));
+  } catch (e) { /* cache é só conveniência */ }
+}
+function gravarCache() {
+  try { localStorage.setItem(LS_CACHE, JSON.stringify(dados)); } catch (e) { /* idem */ }
+}
+
+/* ---------- render ---------- */
+function mesAtual() { return hojeISO().slice(0, 7); }
+
+function renderStatus() {
+  var pill = $("statusPill");
+  pill.classList.remove("warn");
+  if (acessoNegado) {
+    pill.textContent = "⏳ Aguardando liberação dos dados";
+    pill.classList.add("warn");
+  } else if (!servidorRespondeu) {
+    pill.textContent = "Carregando…";
+  } else if (ehAdmin) {
+    pill.textContent = "👑 Você está no comando, Loy";
+  } else {
+    pill.textContent = "👀 Somente leitura — quem lança é o Loy";
+  }
+  $("footNote").textContent = ehAdmin
+    ? "Você entrou como Loy: pode lançar, editar e apagar. Os dados ficam na nuvem."
+    : "Todo mundo vê a meta e o progresso. Quem lança e edita é só o Loy.";
+  $("btnAccess").innerHTML = usuario
+    ? "Sair da conta (" + esc(usuario.email || "") + ")"
+    : "🔐 Acesso do <b>Loy</b>";
+}
+
+function renderPessoas() {
+  var mes = mesAtual();
+  var html = pessoasAtivas(dados).map(function (p) {
+    var r = resumoPessoa(dados, p.id, mes);
+    var inicial = esc((p.nome || "?").trim().charAt(0).toUpperCase());
+    var rodape = r.bateu
+      ? '<span class="metaBatida">🎉 Meta batida! Parabéns, ' + esc(p.nome) + '!</span>'
+      : '<span>Faltam <b>' + fmtUS(r.falta) + '</b> pra meta</span>';
+    return '<article class="person">' +
+      '<div class="personTop">' +
+        '<div class="avatar">' + inicial + '</div>' +
+        '<div class="personName">' + esc(p.nome) + '</div>' +
+        '<div class="personSaved"><div class="v">' + fmtUS(r.guardado) + '</div>' +
+        '<div class="l">guardado</div></div>' +
+      '</div>' +
+      '<div class="barRow"><div class="barTrack">' +
+        '<div class="barFill" data-w="' + r.pctBarra.toFixed(1) + '"></div></div>' +
+        '<div class="barPct">' + fmtPct(r.pct) + '</div></div>' +
+      '<div class="personFoot">' + rodape +
+        '<span class="casa">🏠 Contas da casa no mês: <b>' + fmtUS(r.casaMes) + '</b></span>' +
+      '</div></article>';
+  }).join("");
+  $("people").innerHTML = html ||
+    '<div class="empty">Nenhuma pessoa ainda.<br>O Loy adiciona em “Gerenciar”.</div>';
+  /* anima as barrinhas enchendo de verde */
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      var fills = document.querySelectorAll(".barFill");
+      for (var i = 0; i < fills.length; i++) fills[i].style.width = fills[i].getAttribute("data-w") + "%";
+    });
+  });
+}
+
+function renderFiltros() {
+  var pessoas = pessoasAtivas(dados);
+  if (filtro !== "todas" && !pessoas.some(function (p) { return p.id === filtro; })) filtro = "todas";
+  var html = '<button class="chip' + (filtro === "todas" ? " sel" : "") +
+    '" data-filtro="todas">Todos</button>';
+  pessoas.forEach(function (p) {
+    html += '<button class="chip' + (filtro === p.id ? " sel" : "") +
+      '" data-filtro="' + esc(p.id) + '">' + esc(p.nome) + '</button>';
+  });
+  $("filterChips").innerHTML = html;
+}
+
+function renderHistorico() {
+  var lista = lancamentosVisiveis(dados, filtro);
+  if (!lista.length) {
+    $("history").innerHTML = '<div class="empty">Nenhum lançamento ainda. 🌱<br>' +
+      (ehAdmin ? 'Toque em <b>＋ Guardado</b> pra registrar o primeiro valor.' :
+                 'Quando o Loy lançar, aparece aqui pra todo mundo ver.') + '</div>';
+    return;
+  }
+  $("history").innerHTML = lista.map(function (l) {
+    var pessoa = dados.pessoas[l.pessoaId];
+    var nome = pessoa ? pessoa.nome : "?";
+    var cat = l.categoriaId && dados.categorias[l.categoriaId]
+      ? dados.categorias[l.categoriaId].nome : "";
+    var titulo = l.tipo === "guardado" ? nome + " guardou" : nome + " · " + (cat || "Gasto");
+    var sub = fmtData(l.data) + (l.nota ? " · " + l.nota : "");
+    var botoes = ehAdmin
+      ? '<div class="txBtns">' +
+          '<button class="iconBtn" data-editar="' + esc(l.id) + '" title="Editar" aria-label="Editar">✎</button>' +
+          '<button class="iconBtn del" data-apagar="' + esc(l.id) + '" title="Apagar" aria-label="Apagar">🗑</button>' +
+        '</div>'
+      : "";
+    return '<div class="txRow">' +
+      '<div class="txDot ' + l.tipo + '">' + (l.tipo === "guardado" ? "💚" : "🧾") + '</div>' +
+      '<div class="txMain"><div class="txTitle">' + esc(titulo) + '</div>' +
+      '<div class="txSub">' + esc(sub) + '</div></div>' +
+      '<div class="txVal ' + l.tipo + '">' + (l.tipo === "guardado" ? "+" : "−") + " " +
+        fmtUS(l.valor).replace("US$ ", "") + '</div>' + botoes + '</div>';
+  }).join("");
+}
+
+function renderGerenciar() {
+  $("managePeople").innerHTML = pessoasAtivas(dados).map(function (p) {
+    return '<div class="manageItem"><span class="grow">👤 ' + esc(p.nome) + '</span>' +
+      '<button class="removeBtn" data-remover-pessoa="' + esc(p.id) + '">Remover</button></div>';
+  }).join("") || '<div class="empty">Nenhuma pessoa ativa.</div>';
+  $("manageCats").innerHTML = Object.keys(dados.categorias).map(function (id) {
+    return '<span class="chip">' + esc(dados.categorias[id].nome) + '</span>';
+  }).join("");
+}
+
+function render() {
+  $("metaBig").textContent = fmtMeta(dados.meta);
+  $("btnEditMeta").hidden = !ehAdmin;
+  $("actions").hidden = !ehAdmin;
+  $("managePanel").hidden = !ehAdmin;
+  renderStatus();
+  renderPessoas();
+  renderFiltros();
+  renderHistorico();
+  if (ehAdmin) renderGerenciar();
+}
+
+/* ---------- salvar na nuvem (só admin; regras conferem no servidor) ---------- */
+function salvar(msgOk) {
+  gravarCache();
+  render();
+  if (!ehAdmin || !dbRef) return Promise.resolve(false);
+  var copia = JSON.parse(JSON.stringify(dados));
+  return dbRef.set(copia).then(function () {
+    if (msgOk) toast(msgOk);
+    return true;
+  }).catch(function () {
+    toast("⚠️ Não consegui salvar na nuvem. Confira a conexão e tente de novo.");
+    return false;
+  });
+}
+
+/* ---------- modais ---------- */
+function abrir(id) { $(id).classList.add("open"); }
+function fechar(id) { $(id).classList.remove("open"); }
+function confirmar(titulo, texto, rotuloSim, cb) {
+  $("confirmTitle").textContent = titulo;
+  $("confirmText").textContent = texto;
+  $("btnConfirmYes").textContent = rotuloSim;
+  confirmCb = cb;
+  abrir("confirmOverlay");
+}
+function mostrarErro(id, msg) {
+  var e = $(id);
+  e.textContent = msg || "";
+  e.style.display = msg ? "block" : "none";
+}
+
+/* ---------- lançamento: abrir / salvar ---------- */
+function preencherSelects() {
+  $("entryPerson").innerHTML = pessoasAtivas(dados).map(function (p) {
+    return '<option value="' + esc(p.id) + '">' + esc(p.nome) + '</option>';
+  }).join("");
+  var cats = Object.keys(dados.categorias).map(function (id) {
+    return '<option value="' + esc(id) + '">' + esc(dados.categorias[id].nome) + '</option>';
+  }).join("");
+  $("entryCat").innerHTML = cats + '<option value="__nova">＋ Nova categoria…</option>';
+}
+function aplicarTipo() {
+  $("kindGuardado").className = tipoLanc === "guardado" ? "selG" : "";
+  $("kindGasto").className = tipoLanc === "gasto" ? "selR" : "";
+  $("catWrap").hidden = tipoLanc !== "gasto";
+}
+function abrirLancamento(tipo, idEditar) {
+  if (!ehAdmin) return;
+  editandoId = idEditar || null;
+  preencherSelects();
+  mostrarErro("entryErr", "");
+  $("newCatWrap").hidden = true;
+  if (editandoId && dados.lancamentos[editandoId]) {
+    var l = dados.lancamentos[editandoId];
+    tipoLanc = l.tipo;
+    $("entryTitle").textContent = "Editar lançamento";
+    $("entryPerson").value = l.pessoaId;
+    $("entryValue").value = String(l.valor).replace(".", ",");
+    if (l.categoriaId) $("entryCat").value = l.categoriaId;
+    $("entryDate").value = l.data;
+    $("entryNote").value = l.nota || "";
+  } else {
+    tipoLanc = tipo;
+    $("entryTitle").textContent = tipo === "guardado" ? "💚 Guardado" : "🧾 Gasto";
+    $("entryValue").value = "";
+    $("entryDate").value = hojeISO();
+    $("entryNote").value = "";
+    var casaId = categoriaCasaId(dados);
+    if (casaId) $("entryCat").value = casaId;
+  }
+  aplicarTipo();
+  abrir("entryOverlay");
+  setTimeout(function () { $("entryValue").focus(); }, 250);
+}
+function salvarLancamento() {
+  if (!ehAdmin) return;
+  var valor = parseValor($("entryValue").value);
+  var pessoaId = $("entryPerson").value;
+  var data = $("entryDate").value || hojeISO();
+  if (!pessoaId) return mostrarErro("entryErr", "Escolha quem é a pessoa.");
+  if (!(valor > 0)) return mostrarErro("entryErr", "Digite um valor maior que zero. Ex.: 500");
+  var categoriaId = null;
+  if (tipoLanc === "gasto") {
+    categoriaId = $("entryCat").value;
+    if (categoriaId === "__nova") {
+      var nomeNova = $("entryNewCat").value.trim();
+      if (!nomeNova) return mostrarErro("entryErr", "Escreva o nome da nova categoria.");
+      categoriaId = novoId("c");
+      dados.categorias[categoriaId] = { nome: nomeNova };
+    }
+    if (!categoriaId) return mostrarErro("entryErr", "Escolha a categoria do gasto.");
+  }
+  var registro = {
+    pessoaId: pessoaId, tipo: tipoLanc, valor: Math.round(valor * 100) / 100,
+    categoriaId: categoriaId, data: data,
+    nota: $("entryNote").value.trim(),
+    criadoEm: editandoId && dados.lancamentos[editandoId]
+      ? dados.lancamentos[editandoId].criadoEm : Date.now()
+  };
+  dados.lancamentos[editandoId || novoId("l")] = registro;
+  fechar("entryOverlay");
+  salvar(editandoId ? "✅ Lançamento atualizado!" :
+    (tipoLanc === "guardado" ? "💚 Guardado! A barrinha agradece." : "🧾 Gasto registrado."));
+  editandoId = null;
+}
+
+/* ---------- pessoas / categorias / meta ---------- */
+function adicionarPessoa() {
+  if (!ehAdmin) return;
+  var nome = $("newPersonName").value.trim();
+  if (!nome) { toast("Escreva o nome da pessoa."); return; }
+  /* nome igual a alguém removido = reativa (os lançamentos antigos voltam) */
+  var existente = Object.keys(dados.pessoas).filter(function (id) {
+    return dados.pessoas[id].nome.trim().toLowerCase() === nome.toLowerCase();
+  })[0];
+  if (existente) {
+    if (dados.pessoas[existente].ativo) { toast(nome + " já está na lista."); return; }
+    dados.pessoas[existente].ativo = true;
+  } else {
+    var maiorOrdem = Object.keys(dados.pessoas).reduce(function (m, id) {
+      return Math.max(m, dados.pessoas[id].ordem || 0);
+    }, 0);
+    dados.pessoas[novoId("p")] = { nome: nome, ativo: true, ordem: maiorOrdem + 1 };
+  }
+  $("newPersonName").value = "";
+  salvar("👤 " + nome + " entrou na meta!");
+}
+function removerPessoa(id) {
+  if (!ehAdmin || !dados.pessoas[id]) return;
+  var nome = dados.pessoas[id].nome;
+  confirmar("Remover " + nome + "?",
+    nome + " sai dos cartões e do histórico. Os lançamentos ficam guardados na nuvem — " +
+    "se você adicionar " + nome + " de novo, tudo volta.",
+    "Sim, remover", function () {
+      dados.pessoas[id].ativo = false;
+      salvar(nome + " foi removido(a).");
+    });
+}
+function adicionarCategoria() {
+  if (!ehAdmin) return;
+  var nome = $("newCatName").value.trim();
+  if (!nome) { toast("Escreva o nome da categoria."); return; }
+  var jaTem = Object.keys(dados.categorias).some(function (id) {
+    return dados.categorias[id].nome.trim().toLowerCase() === nome.toLowerCase();
+  });
+  if (jaTem) { toast("Essa categoria já existe."); return; }
+  dados.categorias[novoId("c")] = { nome: nome };
+  $("newCatName").value = "";
+  salvar("🏷️ Categoria “" + nome + "” criada.");
+}
+function salvarMeta() {
+  if (!ehAdmin) return;
+  var v = parseValor($("metaValue").value);
+  if (!(v > 0)) return mostrarErro("metaErr", "Digite um valor maior que zero. Ex.: 10000");
+  dados.meta = Math.round(v * 100) / 100;
+  fechar("metaOverlay");
+  salvar("🎯 Meta atualizada: " + fmtUS(dados.meta) + " por pessoa!");
+}
+
+/* ---------- login / logout ---------- */
+function atualizarAdmin() {
+  ehAdmin = !!(usuario && usuario.email &&
+    usuario.email.toLowerCase() === ADMIN_EMAIL);
+}
+function fazerLogin() {
+  mostrarErro("loginErr", "");
+  if (!sdkOk || !auth) {
+    return mostrarErro("loginErr", "Sem conexão com o serviço de login agora. Tente de novo em instantes.");
+  }
+  var email = $("loginEmail").value.trim();
+  var senha = $("loginPass").value;
+  if (!email || !senha) return mostrarErro("loginErr", "Preencha e-mail e senha.");
+  $("btnLoginGo").disabled = true;
+  $("btnLoginGo").textContent = "Entrando…";
+  auth.signInWithEmailAndPassword(email, senha).then(function () {
+    fechar("loginOverlay");
+    $("loginPass").value = "";
+  }).catch(function (e) {
+    var cod = e && e.code ? e.code : "";
+    mostrarErro("loginErr",
+      cod.indexOf("wrong-password") >= 0 || cod.indexOf("invalid-credential") >= 0 ||
+      cod.indexOf("user-not-found") >= 0 || cod.indexOf("invalid-email") >= 0
+        ? "E-mail ou senha não conferem. Confira e tente de novo."
+        : "Não consegui entrar agora. Confira a internet e tente de novo.");
+  }).then(function () {
+    $("btnLoginGo").disabled = false;
+    $("btnLoginGo").textContent = "Entrar";
+  });
+}
+
+/* ---------- eventos ---------- */
+function ligarEventos() {
+  $("btnNewGuardado").addEventListener("click", function () { abrirLancamento("guardado"); });
+  $("btnNewGasto").addEventListener("click", function () { abrirLancamento("gasto"); });
+  $("kindGuardado").addEventListener("click", function () { tipoLanc = "guardado"; aplicarTipo(); });
+  $("kindGasto").addEventListener("click", function () { tipoLanc = "gasto"; aplicarTipo(); });
+  $("entryCat").addEventListener("change", function () {
+    $("newCatWrap").hidden = $("entryCat").value !== "__nova";
+    if (!$("newCatWrap").hidden) $("entryNewCat").focus();
+  });
+  $("btnEntrySave").addEventListener("click", salvarLancamento);
+  $("btnEntryCancel").addEventListener("click", function () { fechar("entryOverlay"); });
+  $("btnEditMeta").addEventListener("click", function () {
+    if (!ehAdmin) return;
+    mostrarErro("metaErr", "");
+    $("metaValue").value = String(dados.meta).replace(".", ",");
+    abrir("metaOverlay");
+    setTimeout(function () { $("metaValue").focus(); $("metaValue").select(); }, 250);
+  });
+  $("btnMetaSave").addEventListener("click", salvarMeta);
+  $("btnMetaCancel").addEventListener("click", function () { fechar("metaOverlay"); });
+  $("btnAddPerson").addEventListener("click", adicionarPessoa);
+  $("btnAddCat").addEventListener("click", adicionarCategoria);
+  $("newPersonName").addEventListener("keydown", function (e) { if (e.key === "Enter") adicionarPessoa(); });
+  $("newCatName").addEventListener("keydown", function (e) { if (e.key === "Enter") adicionarCategoria(); });
+  $("btnAccess").addEventListener("click", function () {
+    if (usuario) {
+      confirmar("Sair da conta?", "Você volta a ser somente leitura até entrar de novo.",
+        "Sim, sair", function () { if (auth) auth.signOut(); });
+    } else {
+      mostrarErro("loginErr", "");
+      abrir("loginOverlay");
+      setTimeout(function () { $("loginEmail").focus(); }, 250);
+    }
+  });
+  $("btnLoginGo").addEventListener("click", fazerLogin);
+  $("btnLoginCancel").addEventListener("click", function () { fechar("loginOverlay"); });
+  $("loginPass").addEventListener("keydown", function (e) { if (e.key === "Enter") fazerLogin(); });
+  $("btnConfirmNo").addEventListener("click", function () { fechar("confirmOverlay"); confirmCb = null; });
+  $("btnConfirmYes").addEventListener("click", function () {
+    fechar("confirmOverlay");
+    var cb = confirmCb; confirmCb = null;
+    if (cb) cb();
+  });
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var filtroBtn = t.closest ? t.closest("[data-filtro]") : null;
+    if (filtroBtn) { filtro = filtroBtn.getAttribute("data-filtro"); renderFiltros(); renderHistorico(); return; }
+    if (!ehAdmin) return;
+    var ed = t.closest ? t.closest("[data-editar]") : null;
+    if (ed) { abrirLancamento(null, ed.getAttribute("data-editar")); return; }
+    var ap = t.closest ? t.closest("[data-apagar]") : null;
+    if (ap) {
+      var id = ap.getAttribute("data-apagar");
+      var l = dados.lancamentos[id];
+      if (l) confirmar("Apagar este lançamento?",
+        (l.tipo === "guardado" ? "Guardado" : "Gasto") + " de " + fmtUS(l.valor) +
+        " em " + fmtData(l.data) + ". Isso não tem volta.",
+        "Sim, apagar", function () {
+          delete dados.lancamentos[id];
+          salvar("🗑 Lançamento apagado.");
+        });
+      return;
+    }
+    var rp = t.closest ? t.closest("[data-remover-pessoa]") : null;
+    if (rp) removerPessoa(rp.getAttribute("data-remover-pessoa"));
+  });
+  ["entryOverlay", "metaOverlay", "loginOverlay", "confirmOverlay"].forEach(function (id) {
+    $(id).addEventListener("click", function (e) { if (e.target === $(id)) fechar(id); });
+  });
+}
+
+/* ---------- Firebase (protegido: se falhar, app segue com cache/padrão) ---------- */
+function iniciarFirebase() {
+  try {
+    if (!(window.firebase && firebase.initializeApp && firebase.auth && firebase.database)) return;
+    firebase.initializeApp({apiKey: "AIzaSyDsMUKD0YbuBquwKDcLwO-ezDdsbsxHkVM",
+        authDomain: "meu-controle-loy.firebaseapp.com",
+        databaseURL: "https://meu-controle-loy-default-rtdb.firebaseio.com",
+        projectId: "meu-controle-loy",
+        storageBucket: "meu-controle-loy.firebasestorage.app",
+        messagingSenderId: "301028330047",
+        appId: "1:301028330047:web:ec0a2f4fa76419a540c68a"});
+    auth = firebase.auth();
+    var db = firebase.database();
+    dbRef = db.ref("minhaMeta/dados");
+    sdkOk = true;
+    try {
+      var p = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      if (p && p.catch) p.catch(function () { /* persistência é best-effort */ });
+    } catch (e) { /* segue com o padrão do SDK */ }
+
+    auth.onAuthStateChanged(function (u) {
+      usuario = u || null;
+      atualizarAdmin();
+      if (ehAdmin && !usuario._avisado) { usuario._avisado = true; toast("👑 Bem-vindo, Loy! Você está no comando."); }
+      render();
+      talvezSemear();
+    });
+
+    dbRef.on("value", function (snap) {
+      servidorRespondeu = true;
+      acessoNegado = false;
+      var raw = snap.val();
+      if (raw) {
+        dados = normalizarDados(raw);
+        gravarCache();
+      }
+      render();
+      talvezSemear();
+    }, function () {
+      /* regras ainda não liberaram / sem permissão: mostra cache ou padrão, sem quebrar */
+      servidorRespondeu = true;
+      acessoNegado = true;
+      render();
+    });
+  } catch (e) {
+    servidorRespondeu = true;
+    acessoNegado = true;
+    render();
+  }
+}
+/* Primeira vez do Loy logado com a nuvem vazia: grava o ponto de partida. */
+function talvezSemear() {
+  if (!ehAdmin || !dbRef || seedTentado || acessoNegado) return;
+  seedTentado = true;
+  dbRef.once("value").then(function (snap) {
+    if (!snap.val()) return dbRef.set(JSON.parse(JSON.stringify(dadosPadrao())));
+  }).catch(function () { /* sem permissão ainda: fica pra próxima */ });
+}
+
+/* ---------- início ---------- */
+lerCache();
+ligarEventos();
+render();
+iniciarFirebase();
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(function () { /* app segue sem cache */ });
+}
+</script>
+</body>
+</html>
