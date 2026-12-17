@@ -778,7 +778,10 @@ function hojeISO(agora) {
 /*LOGICA-FIM*/
 
 /* ---------- estado do app ---------- */
-var ADMIN_EMAIL = "loytattoo@hotmail.com";
+/* Os dois e-mails do Loy são admin: a sessão do MEU CONTROLE
+   (loytattoo@gmail.com) persiste na mesma origem github.io e o
+   Minha Meta já abre conectado com ela. */
+var ADMIN_EMAILS = ["loytattoo@hotmail.com", "loytattoo@gmail.com"];
 var LS_CACHE = "minhaMetaCacheV1";
 var dados = dadosPadrao();
 var usuario = null;
@@ -1396,7 +1399,7 @@ function salvarMeta() {
 /* ---------- login / logout ---------- */
 function atualizarAdmin() {
   ehAdmin = !!(usuario && usuario.email &&
-    usuario.email.toLowerCase() === ADMIN_EMAIL);
+    ADMIN_EMAILS.indexOf(usuario.email.trim().toLowerCase()) !== -1);
 }
 function fazerLogin() {
   mostrarErro("loginErr", "");
