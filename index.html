@@ -66,8 +66,8 @@
   .topBtn:active { transform: translateY(1px); }
 
   /* ---------- cartões das pessoas ---------- */
-  .people { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .person { position: relative; border-radius: 15px; padding: 9px 12px 8px;
+  .people { margin-top: 13px; display: flex; flex-direction: column; gap: 10px; }
+  .person { position: relative; border-radius: 16px; padding: 12px 14px 11px;
     background: linear-gradient(165deg, rgba(38,34,24,.92), rgba(14,13,11,.96) 55%);
     border: 1.5px solid rgba(246,201,69,.55);
     box-shadow: 0 10px 26px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,240,200,.14);
@@ -77,33 +77,36 @@
   .person:nth-child(4) { animation-delay: .21s; }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .personTop { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .avatar { width: 34px; height: 34px; border-radius: 50%; flex: none;
+  .avatar { width: 40px; height: 40px; border-radius: 50%; flex: none;
     display: flex; align-items: center; justify-content: center;
-    font-size: 17px; font-weight: 900; color: #1a1405;
+    font-size: 19px; font-weight: 900; color: #1a1405;
     background: radial-gradient(circle at 35% 28%, #ffe9a8, #f6c945 55%, #b8860b);
     border: 2px solid rgba(255,240,200,.75);
     box-shadow: 0 0 14px rgba(246,201,69,.4), inset 0 -3px 6px rgba(120,80,0,.45); }
   .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-  .personName { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; letter-spacing: .3px; white-space: nowrap;
+  .personName { flex: 1; min-width: 0; font-size: 18.5px; font-weight: 800; letter-spacing: .3px; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
   .personSaved { margin-left: auto; text-align: right; flex: none; }
-  .personSaved .v { font-size: 17px; font-weight: 900; color: #2bff7e;
+  .personSaved .v { font-size: 18.5px; font-weight: 900; color: #2bff7e;
     text-shadow: 0 0 12px rgba(43,255,126,.35); font-variant-numeric: tabular-nums; }
   .personSaved .l { font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px;
     text-transform: uppercase; color: #b9b2a0; }
-  .barRow { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-  .barTrack { flex: 1; min-width: 0; height: 11px; border-radius: 999px; overflow: hidden;
-    background: linear-gradient(180deg, #000, #171512);
-    border: 1px solid rgba(246,201,69,.4);
-    box-shadow: inset 0 2px 6px rgba(0,0,0,.9); }
+  .barRow { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
+  /* barrinha bem visível mesmo em 0%: trilho grosso, fundo claro o
+     bastante e moldura dourada forte (antes era fina e preta no preto) */
+  .barTrack { flex: 1; min-width: 0; height: 16px; border-radius: 999px; overflow: hidden;
+    background: linear-gradient(180deg, #453c26, #2a2415);
+    border: 1.5px solid rgba(246,201,69,.85);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.65), 0 0 0 1px rgba(0,0,0,.45),
+      0 1px 6px rgba(246,201,69,.18); }
   .barFill { height: 100%; width: 0%; border-radius: 999px;
     background: linear-gradient(180deg, #5cff9d 0%, #12d95e 45%, #057a30 100%);
     box-shadow: 0 0 14px rgba(43,255,126,.55), inset 0 1px 0 rgba(255,255,255,.5);
     transition: width 1s cubic-bezier(.22,.9,.28,1); }
-  .barPct { flex: none; min-width: 46px; text-align: right; font-size: 14.5px; font-weight: 900;
+  .barPct { flex: none; min-width: 50px; text-align: right; font-size: 16px; font-weight: 900;
     color: #2bff7e; font-variant-numeric: tabular-nums; }
-  .personFoot { display: flex; flex-wrap: wrap; gap: 2px 11px; margin-top: 5px;
-    font-size: 12.5px; color: #cfc9b8; }
+  .personFoot { display: flex; flex-wrap: wrap; gap: 2px 11px; margin-top: 8px;
+    font-size: 13.5px; color: #cfc9b8; }
   .personFoot b { color: #fff; font-variant-numeric: tabular-nums; }
   .personFoot .casa b { color: #ff8a7a; }
   .metaBatida { color: #f6c945; font-weight: 800; }
@@ -266,10 +269,10 @@
     letter-spacing: 1.8px; text-transform: uppercase; color: #b9b2a0; }
   /* pra quem é o gasto: Todos (mesmo valor pra cada um) OU uma pessoa */
   .alvoChips { display: flex; flex-wrap: wrap; gap: 9px; }
-  .alvoChip { border-radius: 13px; padding: 12px 16px; cursor: pointer; flex: 1 1 auto;
-    min-width: 0; font-size: 15px; font-weight: 800; letter-spacing: .4px; color: #e8e2d0;
-    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
-    border: 1.5px solid rgba(246,201,69,.45);
+  .alvoChip { border-radius: 13px; padding: 14px 16px; cursor: pointer; flex: 1 1 auto;
+    min-width: 0; font-size: 16px; font-weight: 800; letter-spacing: .4px; color: #fff3d0;
+    background: linear-gradient(180deg, rgba(246,201,69,.16), rgba(246,201,69,.05));
+    border: 1.5px solid rgba(246,201,69,.7);
     box-shadow: inset 0 1px 0 rgba(255,244,205,.25), inset 0 -8px 14px rgba(0,0,0,.35);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .alvoChip.todos { flex: 1 1 100%; font-size: 15.5px; }
@@ -307,22 +310,32 @@
   .historyToggle { border-radius: 999px; padding: 6px 13px; cursor: pointer; flex: none;
     font-size: 12.5px; font-weight: 800; color: #ffe9a8;
     background: rgba(246,201,69,.1); border: 1.5px solid rgba(246,201,69,.55); }
-  @media (max-height: 780px) {
-    .crown { width: 28px; height: 21px; }
+  /* telas mais baixas: aperta topo/painéis, NUNCA esmaga os cartões
+     nem a barrinha (diminuir não é tirar — ordem do Loy) */
+  @media (max-height: 800px) {
+    .crown { width: 27px; height: 20px; }
     .metaBig { font-size: clamp(30px, 9vw, 42px); }
-    .person { padding: 8px 12px 7px; }
-    .avatar { width: 31px; height: 31px; }
-    .barRow { margin-top: 6px; }
+    .topActions { margin-top: 7px; }
+    .topBtn { padding: 7px 14px; }
+    .person { padding: 10px 13px 9px; }
+    .avatar { width: 36px; height: 36px; }
+    .barRow { margin-top: 8px; }
+    .personFoot { margin-top: 6px; }
+    .actions { margin-top: 10px; }
     .bigBtn { padding: 10px 8px; }
     .panel { margin-top: 11px; padding: 10px 13px 8px; }
   }
-  @media (max-height: 690px) {
+  @media (max-height: 700px) {
     .heroRule { display: none; }
+    .crown { display: none; }
     .statusPill { margin-top: 6px; }
-    .topActions { margin-top: 7px; }
-    .people { margin-top: 10px; gap: 7px; }
-    .personFoot { font-size: 12px; }
+    .people { margin-top: 10px; gap: 8px; }
+    .person { padding: 9px 12px 8px; }
+    .avatar { width: 34px; height: 34px; }
+    .barTrack { height: 15px; }
+    .personFoot { font-size: 12.5px; }
     .repRow { padding: 6px 2px; }
+    .empty { padding: 7px 8px 6px; }
   }
   [hidden] { display: none !important; }
 </style>
@@ -860,7 +873,9 @@ function renderPessoas() {
         '<div class="personSaved"><div class="v">' + fmtUS(r.guardado) + '</div>' +
         '<div class="l">guardado</div></div>' +
       '</div>' +
-      '<div class="barRow"><div class="barTrack">' +
+      '<div class="barRow"><div class="barTrack" role="progressbar" aria-label="Meta de ' +
+        esc(p.nome) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+        Math.round(r.pctBarra) + '">' +
         '<div class="barFill" data-w="' + r.pctBarra.toFixed(1) + '"></div></div>' +
         '<div class="barPct">' + fmtPct(r.pct) + '</div></div>' +
       '<div class="personFoot">' + rodape +
@@ -1417,8 +1432,10 @@ function fazerLogin() {
 
 /* ---------- eventos ---------- */
 function ligarEventos() {
-  $("btnNewGuardado").addEventListener("click", function () { abrirLancamento("guardado"); });
-  $("btnNewGasto").addEventListener("click", function () { abrirLancamento("gasto"); });
+  /* Guardado/Gasto só existem no DOM do Loy logado (renderActions cria
+     depois) — o clique deles é por delegação no document, abaixo.
+     Ligar direto aqui quebrava a inicialização inteira (botão null):
+     nenhum cartão renderizava e nenhum botão respondia. */
   $("kindGuardado").addEventListener("click", function () { tipoLanc = "guardado"; aplicarTipo(); });
   $("kindGasto").addEventListener("click", function () { tipoLanc = "gasto"; aplicarTipo(); });
   $("entryValue").addEventListener("input", atualizarPreviewDivisao);
@@ -1462,6 +1479,8 @@ function ligarEventos() {
     var t = e.target;
     var filtroBtn = t.closest ? t.closest("[data-filtro]") : null;
     if (filtroBtn) { filtro = filtroBtn.getAttribute("data-filtro"); renderFiltros(); renderHistorico(); return; }
+    if (t.closest && t.closest("#btnNewGuardado")) { abrirLancamento("guardado"); return; }
+    if (t.closest && t.closest("#btnNewGasto")) { abrirLancamento("gasto"); return; }
     if (!ehAdmin) return;
     var alvo = t.closest ? t.closest("[data-alvo]") : null;
     if (alvo) {
