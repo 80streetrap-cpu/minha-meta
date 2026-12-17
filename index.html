@@ -27,40 +27,47 @@
       repeating-linear-gradient(-45deg, rgba(255,255,255,.016) 0 2px, rgba(0,0,0,0) 2px 4px);
     background-attachment: fixed;
   }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 18px 14px 46px; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 10px 12px 14px; min-height: 100dvh; }
   button { font-family: inherit; }
   .num { font-variant-numeric: tabular-nums; }
 
   /* ---------- topo / meta grande ---------- */
-  .hero { text-align: center; padding: 8px 6px 4px; }
-  .crown { width: 44px; height: 32px; margin: 0 auto 2px; display: block;
+  .hero { text-align: center; padding: 2px 6px 0; }
+  .crown { width: 34px; height: 25px; margin: 0 auto 1px; display: block;
     filter: drop-shadow(0 2px 8px rgba(246,201,69,.45)); }
-  .heroTitle { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 6px;
+  .heroTitle { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: 6px;
     text-transform: uppercase; color: #f6c945; text-indent: 6px; }
-  .heroRule { display: flex; align-items: center; gap: 10px; margin: 10px 18px 2px; }
+  .heroRule { display: flex; align-items: center; gap: 10px; margin: 6px 18px 0; }
   .heroRule::before, .heroRule::after { content: ""; flex: 1; height: 2px; border-radius: 2px; }
   .heroRule::before { background: linear-gradient(90deg, rgba(217,165,33,0), #d9a521); }
   .heroRule::after { background: linear-gradient(90deg, #d9a521, rgba(217,165,33,0)); }
   .heroRule span { color: #d9a521; font-size: 11px; }
   .metaBigRow { display: flex; align-items: flex-start; justify-content: center; gap: 6px; }
-  .metaCur { font-size: 22px; font-weight: 800; color: #f6c945; margin-top: 20px; letter-spacing: 1px; }
-  .metaBig { font-size: clamp(64px, 19vw, 96px); line-height: 1.02; font-weight: 900;
+  .metaCur { font-size: 15px; font-weight: 800; color: #f6c945; margin-top: 11px; letter-spacing: 1px; }
+  .metaBig { font-size: clamp(32px, 9.5vw, 48px); line-height: 1.02; font-weight: 900;
     letter-spacing: 1px; font-variant-numeric: tabular-nums;
     background: linear-gradient(180deg, #fff6d8 0%, #f6c945 38%, #d9a521 62%, #9a720f 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 3px 14px rgba(246,201,69,.28)); }
-  .metaEdit { margin-top: 22px; width: 34px; height: 34px; border-radius: 50%; flex: none;
+  .metaEdit { margin-top: 9px; width: 28px; height: 28px; border-radius: 50%; flex: none;
     background: rgba(20,20,20,.85); border: 1.5px solid rgba(246,201,69,.7);
-    color: #f6c945; font-size: 15px; cursor: pointer; }
-  .metaSub { margin: 2px 0 0; color: #d8d2c2; font-size: 13.5px; letter-spacing: .4px; }
-  .statusPill { display: inline-block; margin-top: 12px; padding: 5px 14px; border-radius: 999px;
-    font-size: 12px; font-weight: 700; letter-spacing: .6px;
+    color: #f6c945; font-size: 13px; cursor: pointer; }
+  .statusPill { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .6px;
     color: #f6c945; background: rgba(20,18,10,.8); border: 1px solid rgba(246,201,69,.45); }
   .statusPill.warn { color: #ffb199; border-color: rgba(255,120,90,.55); }
+  .topActions { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; margin-top: 9px; }
+  .topBtn { border-radius: 999px; padding: 8px 15px; cursor: pointer;
+    font-size: 13.5px; font-weight: 800; letter-spacing: .5px; color: #ffe9a8;
+    background: linear-gradient(180deg, rgba(58,48,24,.96), rgba(20,18,12,.98));
+    border: 1.5px solid rgba(246,201,69,.75);
+    box-shadow: 0 8px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,244,205,.45),
+      inset 0 -8px 14px rgba(0,0,0,.4); }
+  .topBtn:active { transform: translateY(1px); }
 
   /* ---------- cartões das pessoas ---------- */
-  .people { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
-  .person { position: relative; border-radius: 18px; padding: 16px 16px 14px;
+  .people { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .person { position: relative; border-radius: 15px; padding: 9px 12px 8px;
     background: linear-gradient(165deg, rgba(38,34,24,.92), rgba(14,13,11,.96) 55%);
     border: 1.5px solid rgba(246,201,69,.55);
     box-shadow: 0 10px 26px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,240,200,.14);
@@ -69,22 +76,23 @@
   .person:nth-child(3) { animation-delay: .14s; }
   .person:nth-child(4) { animation-delay: .21s; }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  .personTop { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .avatar { width: 46px; height: 46px; border-radius: 50%; flex: none;
+  .personTop { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; flex: none;
     display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 900; color: #1a1405;
+    font-size: 17px; font-weight: 900; color: #1a1405;
     background: radial-gradient(circle at 35% 28%, #ffe9a8, #f6c945 55%, #b8860b);
     border: 2px solid rgba(255,240,200,.75);
     box-shadow: 0 0 14px rgba(246,201,69,.4), inset 0 -3px 6px rgba(120,80,0,.45); }
-  .personName { font-size: 20px; font-weight: 800; letter-spacing: .4px; white-space: nowrap;
+  .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .personName { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; letter-spacing: .3px; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
   .personSaved { margin-left: auto; text-align: right; flex: none; }
-  .personSaved .v { font-size: 20px; font-weight: 900; color: #2bff7e;
+  .personSaved .v { font-size: 17px; font-weight: 900; color: #2bff7e;
     text-shadow: 0 0 12px rgba(43,255,126,.35); font-variant-numeric: tabular-nums; }
   .personSaved .l { font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px;
     text-transform: uppercase; color: #b9b2a0; }
-  .barRow { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
-  .barTrack { flex: 1; min-width: 0; height: 16px; border-radius: 999px; overflow: hidden;
+  .barRow { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  .barTrack { flex: 1; min-width: 0; height: 11px; border-radius: 999px; overflow: hidden;
     background: linear-gradient(180deg, #000, #171512);
     border: 1px solid rgba(246,201,69,.4);
     box-shadow: inset 0 2px 6px rgba(0,0,0,.9); }
@@ -92,18 +100,19 @@
     background: linear-gradient(180deg, #5cff9d 0%, #12d95e 45%, #057a30 100%);
     box-shadow: 0 0 14px rgba(43,255,126,.55), inset 0 1px 0 rgba(255,255,255,.5);
     transition: width 1s cubic-bezier(.22,.9,.28,1); }
-  .barPct { flex: none; min-width: 52px; text-align: right; font-size: 16px; font-weight: 900;
+  .barPct { flex: none; min-width: 46px; text-align: right; font-size: 14.5px; font-weight: 900;
     color: #2bff7e; font-variant-numeric: tabular-nums; }
-  .personFoot { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px;
-    font-size: 13px; color: #cfc9b8; }
+  .personFoot { display: flex; flex-wrap: wrap; gap: 2px 11px; margin-top: 5px;
+    font-size: 12.5px; color: #cfc9b8; }
   .personFoot b { color: #fff; font-variant-numeric: tabular-nums; }
   .personFoot .casa b { color: #ff8a7a; }
   .metaBatida { color: #f6c945; font-weight: 800; }
 
   /* ---------- botões de lançamento (só admin) ---------- */
-  .actions { display: flex; gap: 12px; margin-top: 20px; }
-  .bigBtn { flex: 1; min-width: 0; position: relative; border-radius: 16px; padding: 16px 8px;
-    cursor: pointer; font-size: 16.5px; font-weight: 900; letter-spacing: 1.2px;
+  .actions:empty { display: none; }
+  .actions { display: flex; gap: 11px; margin-top: 12px; }
+  .bigBtn { flex: 1; min-width: 0; position: relative; border-radius: 14px; padding: 12px 8px;
+    cursor: pointer; font-size: 15px; font-weight: 900; letter-spacing: 1.1px;
     text-transform: uppercase; color: #fff8e6;
     text-shadow: 0 1px 3px rgba(0,0,0,.65);
     border: 1.5px solid rgba(246,201,69,.85);
@@ -120,11 +129,11 @@
       linear-gradient(180deg, #8f1420 0%, #6d0d18 52%, #45060d 100%); }
 
   /* ---------- painéis / histórico ---------- */
-  .panel { margin-top: 22px; border-radius: 18px; padding: 14px 16px 12px;
+  .panel { margin-top: 13px; border-radius: 16px; padding: 11px 13px 9px;
     background: linear-gradient(165deg, rgba(32,29,20,.9), rgba(13,12,10,.96) 60%);
     border: 1.5px solid rgba(246,201,69,.5);
     box-shadow: 0 10px 26px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,240,200,.12); }
-  .panelHead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .panelHead { display: flex; align-items: center; gap: 11px; margin-bottom: 7px; }
   .panelHead h2 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 2.4px;
     text-transform: uppercase; color: #f6c945; white-space: nowrap; }
   .panelHead .line { flex: 1; height: 2px; border-radius: 2px;
@@ -154,11 +163,11 @@
   .iconBtn { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 14px;
     background: rgba(255,255,255,.05); border: 1.5px solid rgba(246,201,69,.45); color: #f6c945; }
   .iconBtn.del { color: #ff8a7a; border-color: rgba(255,120,90,.5); }
-  .empty { text-align: center; color: #b9b2a0; font-size: 14px; padding: 18px 8px 14px; line-height: 1.55; }
+  .empty { text-align: center; color: #b9b2a0; font-size: 13.5px; padding: 10px 8px 8px; line-height: 1.45; }
 
   /* ---------- relatório mensal: uma linha por mês ---------- */
   .repRow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px;
-    padding: 11px 2px; border-top: 1px solid rgba(246,201,69,.16); min-width: 0; }
+    padding: 7px 2px; border-top: 1px solid rgba(246,201,69,.16); min-width: 0; }
   .repRow:first-of-type { border-top: none; }
   .repMes { font-size: 15px; font-weight: 800; letter-spacing: .3px; color: #ffe9a8;
     white-space: nowrap; }
@@ -183,6 +192,14 @@
     border-top: 1px solid rgba(246,201,69,.16); font-size: 15px; font-weight: 600; }
   .manageItem:first-child { border-top: none; }
   .manageItem .grow { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .manageAvatar { width: 34px; height: 34px; border-radius: 50%; flex: none; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900;
+    color: #1a1405; background: radial-gradient(circle at 35% 28%, #ffe9a8, #f6c945 55%, #b8860b);
+    border: 1.5px solid rgba(255,240,200,.75); }
+  .manageAvatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photoBtn { border-radius: 999px; padding: 6px 12px; cursor: pointer; flex: none;
+    font-size: 12.5px; font-weight: 700; color: #ffe9a8;
+    background: rgba(246,201,69,.1); border: 1.5px solid rgba(246,201,69,.55); }
   .removeBtn { border-radius: 999px; padding: 6px 13px; cursor: pointer; flex: none;
     font-size: 12.5px; font-weight: 700; color: #ff8a7a;
     background: rgba(229,16,31,.1); border: 1.5px solid rgba(255,120,90,.5); }
@@ -190,12 +207,34 @@
     text-transform: uppercase; color: #b9b2a0; }
   .manageLbl:first-of-type { margin-top: 2px; }
 
-  /* ---------- rodapé / acesso ---------- */
-  .foot { margin-top: 26px; text-align: center; }
-  .footNote { color: #8f8875; font-size: 12.5px; line-height: 1.6; margin: 0 10px 10px; }
-  .accessBtn { background: none; border: none; cursor: pointer; padding: 8px 14px;
-    color: #a79d84; font-size: 13px; font-weight: 700; letter-spacing: .6px; }
-  .accessBtn b { color: #f6c945; }
+  /* ---------- configurações / perfil ---------- */
+  .settingsSection { margin-top: 18px; padding-top: 16px;
+    border-top: 1px solid rgba(246,201,69,.22); }
+  .settingsSection:first-of-type { margin-top: 4px; padding-top: 0; border-top: none; }
+  .settingsSection h4 { margin: 0 0 8px; font-size: 12px; font-weight: 800;
+    letter-spacing: 2.2px; text-transform: uppercase; color: #f6c945; }
+  .settingsLine { margin: 0 0 10px; color: #d8d2c2; font-size: 14px; line-height: 1.55; }
+  .settingsLine b { color: #fff; }
+  .cloudLine { color: #d8c98f !important; }
+  .settingsBtn { width: 100%; border-radius: 13px; padding: 13px 14px; cursor: pointer;
+    font-size: 15px; font-weight: 800; color: #ffe9a8;
+    background: linear-gradient(180deg, rgba(58,48,24,.96), rgba(20,18,12,.98));
+    border: 1.5px solid rgba(246,201,69,.7);
+    box-shadow: inset 0 1px 0 rgba(255,244,205,.4), inset 0 -8px 14px rgba(0,0,0,.35); }
+  .settingsBtn.danger { color: #ffb199; border-color: rgba(255,120,90,.55); }
+  .profileTop { display: flex; align-items: center; gap: 15px; margin: 4px 0 6px; }
+  .profileAvatar { width: 76px; height: 76px; border-radius: 50%; flex: none; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 900; color: #1a1405;
+    background: radial-gradient(circle at 35% 28%, #ffe9a8, #f6c945 55%, #b8860b);
+    border: 2px solid rgba(255,240,200,.8);
+    box-shadow: 0 0 18px rgba(246,201,69,.42), inset 0 -4px 8px rgba(120,80,0,.45); }
+  .profileAvatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .profileName { font-size: 24px; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+  .profileStatus { margin-top: 4px; color: #b9b2a0; font-size: 13.5px; line-height: 1.5; }
+  .photoRow { display: flex; gap: 9px; margin-top: 10px; }
+  .photoRow .goldBtn, .photoRow .ghostBtn { flex: 1; }
+  .photoHint { margin: 8px 0 0; color: #8f8875; font-size: 12.5px; line-height: 1.5; }
 
   /* ---------- modais ---------- */
   .overlay { position: fixed; inset: 0; z-index: 50; display: none;
@@ -265,6 +304,26 @@
     box-shadow: 0 12px 30px rgba(0,0,0,.6); opacity: 0; pointer-events: none;
     transition: opacity .3s ease, transform .3s ease; text-align: center; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .historyToggle { border-radius: 999px; padding: 6px 13px; cursor: pointer; flex: none;
+    font-size: 12.5px; font-weight: 800; color: #ffe9a8;
+    background: rgba(246,201,69,.1); border: 1.5px solid rgba(246,201,69,.55); }
+  @media (max-height: 780px) {
+    .crown { width: 28px; height: 21px; }
+    .metaBig { font-size: clamp(30px, 9vw, 42px); }
+    .person { padding: 8px 12px 7px; }
+    .avatar { width: 31px; height: 31px; }
+    .barRow { margin-top: 6px; }
+    .bigBtn { padding: 10px 8px; }
+    .panel { margin-top: 11px; padding: 10px 13px 8px; }
+  }
+  @media (max-height: 690px) {
+    .heroRule { display: none; }
+    .statusPill { margin-top: 6px; }
+    .topActions { margin-top: 7px; }
+    .people { margin-top: 10px; gap: 7px; }
+    .personFoot { font-size: 12px; }
+    .repRow { padding: 6px 2px; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -293,18 +352,18 @@
       <span class="metaBig" id="metaBig">10.000</span>
       <button class="metaEdit" id="btnEditMeta" hidden title="Editar a meta" aria-label="Editar a meta">✎</button>
     </div>
-    <p class="metaSub">a meta de cada um juntar no ano 🎯</p>
     <div><span class="statusPill" id="statusPill">Carregando…</span></div>
+    <div class="topActions">
+      <button class="topBtn" id="btnSettings">⚙️ Configurações</button>
+      <button class="topBtn" id="btnProfile">👤 Meu Perfil</button>
+    </div>
   </header>
 
   <!-- cartões das pessoas -->
   <section class="people" id="people"></section>
 
   <!-- lançar (só o Loy) -->
-  <div class="actions" id="actions" hidden>
-    <button class="bigBtn guardado" id="btnNewGuardado">＋ Guardado</button>
-    <button class="bigBtn gasto" id="btnNewGasto">＋ Gasto</button>
-  </div>
+  <div class="actions" id="actions"></div>
 
   <!-- relatório mensal: uma linha por mês -->
   <section class="panel">
@@ -312,36 +371,53 @@
     <div id="report"></div>
   </section>
 
-  <!-- histórico -->
+  <!-- histórico: fechado por padrão, abre num toque (tela principal sem rolar) -->
   <section class="panel">
-    <div class="panelHead"><h2>Histórico</h2><div class="line"></div></div>
-    <div class="chips" id="filterChips"></div>
-    <div id="history"></div>
-  </section>
-
-  <!-- gerenciar (só o Loy) -->
-  <section class="panel" id="managePanel" hidden>
-    <div class="panelHead"><h2>Gerenciar</h2><div class="line"></div></div>
-
-    <p class="manageLbl">Pessoas</p>
-    <div class="manageList" id="managePeople"></div>
-    <div class="manageRow">
-      <input id="newPersonName" type="text" placeholder="Nome da pessoa" autocomplete="off">
-      <button class="goldBtn" id="btnAddPerson">Adicionar</button>
-    </div>
-
-    <p class="manageLbl">Categorias de gasto</p>
-    <div class="chips" id="manageCats"></div>
-    <div class="manageRow">
-      <input id="newCatName" type="text" placeholder="Nova categoria" autocomplete="off">
-      <button class="goldBtn" id="btnAddCat">Criar</button>
+    <div class="panelHead"><h2>Histórico</h2><div class="line"></div>
+      <button class="historyToggle" id="btnToggleHistory" aria-expanded="false">Mostrar</button></div>
+    <div id="historyBody" hidden>
+      <div class="chips" id="filterChips"></div>
+      <div id="history"></div>
     </div>
   </section>
 
-  <footer class="foot">
-    <p class="footNote" id="footNote">Todo mundo vê a meta e o progresso. Quem lança e edita é só o Loy.</p>
-    <button class="accessBtn" id="btnAccess">🔐 Acesso do <b>Loy</b></button>
-  </footer>
+</div>
+
+<!-- modal: configurações -->
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3>⚙️ Configurações</h3>
+    <p class="hint">Tudo que é de mexer fica aqui dentro. Quem não entra como Loy só vê.</p>
+    <section class="settingsSection">
+      <h4>Acesso do Loy</h4>
+      <p class="settingsLine" id="settingsAccessStatus"></p>
+      <p class="settingsLine cloudLine">☁️ Os dados ficam salvos na nuvem, não no aparelho: trocou de telefone, é só entrar de novo que volta tudo.</p>
+      <button class="settingsBtn" id="btnSettingsAccess">🔐 Entrar como Loy</button>
+    </section>
+    <div id="settingsAdmin"></div>
+    <div class="sheetBtns">
+      <button class="btnCancel" id="btnSettingsClose">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: meu perfil -->
+<div class="overlay" id="profileOverlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3>Meu Perfil</h3>
+    <div class="profileTop">
+      <div class="profileAvatar" id="profileAvatar">L</div>
+      <div>
+        <div class="profileName" id="profileName">Loy</div>
+        <div class="profileStatus" id="profileStatus"></div>
+      </div>
+    </div>
+    <div id="profileAdmin"></div>
+    <button class="settingsBtn" id="btnProfileAccess">🔐 Entrar como Loy</button>
+    <div class="sheetBtns">
+      <button class="btnCancel" id="btnProfileClose">Fechar</button>
+    </div>
+  </div>
 </div>
 
 <!-- modal: lançamento -->
@@ -460,11 +536,26 @@ function dadosPadrao() {
     categorias: {
       "c-casa": { nome: CATEGORIA_CASA }
     },
+    perfil: { nome: "Loy", foto: null },
     lancamentos: {}
   };
 }
 
 /* Aceita o que vier da nuvem/cache e devolve sempre um objeto completo. */
+/* Foto guardada na nuvem: só data URL de imagem, com teto de tamanho
+   (a foto é reduzida no aparelho antes de salvar, pra nuvem ficar leve). */
+function fotoValida(f) {
+  return typeof f === "string" && f.indexOf("data:image/") === 0 && f.length <= 350000 ? f : null;
+}
+/* Dimensões novas mantendo a proporção, sem passar do lado máximo. */
+function dimensoesFoto(largura, altura, maximo) {
+  var maior = Math.max(largura || 0, altura || 0);
+  if (!(maior > 0)) return { largura: 0, altura: 0 };
+  var escala = Math.min(1, (maximo || 256) / maior);
+  return { largura: Math.max(1, Math.round(largura * escala)),
+           altura: Math.max(1, Math.round(altura * escala)) };
+}
+
 function normalizarDados(raw) {
   var d = dadosPadrao();
   if (!raw || typeof raw !== "object") return d;
@@ -476,7 +567,8 @@ function normalizarDados(raw) {
       if (p.nome) d.pessoas[id] = {
         nome: String(p.nome),
         ativo: p.ativo !== false,
-        ordem: typeof p.ordem === "number" ? p.ordem : 99
+        ordem: typeof p.ordem === "number" ? p.ordem : 99,
+        foto: fotoValida(p.foto)
       };
     });
     if (!Object.keys(d.pessoas).length) d.pessoas = dadosPadrao().pessoas;
@@ -488,6 +580,10 @@ function normalizarDados(raw) {
       if (c.nome) d.categorias[id] = { nome: String(c.nome) };
     });
     if (!Object.keys(d.categorias).length) d.categorias = dadosPadrao().categorias;
+  }
+  if (raw.perfil && typeof raw.perfil === "object") {
+    if (raw.perfil.nome) d.perfil.nome = String(raw.perfil.nome).trim().slice(0, 40) || "Loy";
+    d.perfil.foto = fotoValida(raw.perfil.foto);
   }
   d.lancamentos = {};
   if (raw.lancamentos && typeof raw.lancamentos === "object") {
@@ -520,7 +616,7 @@ function pessoasAtivas(d) {
       if (pa.ordem !== pb.ordem) return pa.ordem - pb.ordem;
       return pa.nome.localeCompare(pb.nome, "pt-BR");
     })
-    .map(function (id) { return { id: id, nome: d.pessoas[id].nome }; });
+    .map(function (id) { return { id: id, nome: d.pessoas[id].nome, foto: d.pessoas[id].foto || null }; });
 }
 
 function categoriaCasaId(d) {
@@ -686,6 +782,14 @@ var dbRef = null, auth = null, sdkOk = false;
 var servidorRespondeu = false;   /* já veio algo (ou erro) da nuvem */
 var acessoNegado = false;        /* regras ainda não liberaram leitura */
 var seedTentado = false;
+var settingsAdminBuilt = false;  /* controles de gerenciar só existem no DOM do admin */
+var profileAdminBuilt = false;
+var retornoAposLogin = null;     /* folha pra reabrir depois de entrar */
+var perfilFotoPendente = undefined; /* undefined = sem mexer; null = tirar; texto = foto nova */
+var perfilNomeSujo = false;
+var pessoaFotoAlvoId = null;
+var actionsBuilt = false;
+var historicoAberto = false;
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -723,21 +827,16 @@ function renderStatus() {
   var pill = $("statusPill");
   pill.classList.remove("warn");
   if (acessoNegado) {
+    pill.hidden = false;
     pill.textContent = "⏳ Aguardando liberação dos dados";
     pill.classList.add("warn");
   } else if (!servidorRespondeu) {
+    pill.hidden = false;
     pill.textContent = "Carregando…";
-  } else if (ehAdmin) {
-    pill.textContent = "👑 Você está no comando, Loy";
   } else {
-    pill.textContent = "👀 Somente leitura — quem lança é o Loy";
+    pill.hidden = true;
+    pill.textContent = "";
   }
-  $("footNote").textContent = ehAdmin
-    ? "Você entrou como Loy: pode lançar, editar e apagar. Os dados ficam na nuvem."
-    : "Todo mundo vê a meta e o progresso. Quem lança e edita é só o Loy.";
-  $("btnAccess").innerHTML = usuario
-    ? "Sair da conta (" + esc(usuario.email || "") + ")"
-    : "🔐 Acesso do <b>Loy</b>";
 }
 
 function renderPessoas() {
@@ -745,12 +844,18 @@ function renderPessoas() {
   var html = pessoasAtivas(dados).map(function (p) {
     var r = resumoPessoa(dados, p.id, mes);
     var inicial = esc((p.nome || "?").trim().charAt(0).toUpperCase());
+    var foto = p.foto || ((p.id === "p-loy" ||
+      p.nome.trim().toLowerCase() === String(dados.perfil.nome || "").trim().toLowerCase())
+      ? dados.perfil.foto : null);
+    var avatar = foto
+      ? '<div class="avatar"><img src="' + foto + '" alt="Foto de ' + esc(p.nome) + '"></div>'
+      : '<div class="avatar">' + inicial + '</div>';
     var rodape = r.bateu
       ? '<span class="metaBatida">🎉 Meta batida! Parabéns, ' + esc(p.nome) + '!</span>'
-      : '<span>Faltam <b>' + fmtUS(r.falta) + '</b> pra meta</span>';
+      : '';
     return '<article class="person">' +
       '<div class="personTop">' +
-        '<div class="avatar">' + inicial + '</div>' +
+        avatar +
         '<div class="personName">' + esc(p.nome) + '</div>' +
         '<div class="personSaved"><div class="v">' + fmtUS(r.guardado) + '</div>' +
         '<div class="l">guardado</div></div>' +
@@ -763,7 +868,7 @@ function renderPessoas() {
       '</div></article>';
   }).join("");
   $("people").innerHTML = html ||
-    '<div class="empty">Nenhuma pessoa ainda.<br>O Loy adiciona em “Gerenciar”.</div>';
+    '<div class="empty">Nenhuma pessoa ainda.<br>O Loy adiciona em Configurações › Gerenciar.</div>';
   /* anima as barrinhas enchendo de verde */
   requestAnimationFrame(function () {
     requestAnimationFrame(function () {
@@ -833,8 +938,17 @@ function renderRelatorios() {
 }
 
 function renderGerenciar() {
+  if (!settingsAdminBuilt) return;
   $("managePeople").innerHTML = pessoasAtivas(dados).map(function (p) {
-    return '<div class="manageItem"><span class="grow">👤 ' + esc(p.nome) + '</span>' +
+    var foto = p.foto || (p.id === "p-loy" ? dados.perfil.foto : null);
+    var mini = foto
+      ? '<span class="manageAvatar"><img src="' + foto + '" alt=""></span>'
+      : '<span class="manageAvatar">' + esc((p.nome || "?").trim().charAt(0).toUpperCase()) + '</span>';
+    return '<div class="manageItem">' + mini + '<span class="grow">' + esc(p.nome) + '</span>' +
+      '<button class="photoBtn" data-foto-pessoa="' + esc(p.id) + '">' +
+        (foto ? "Trocar foto" : "📷 Foto") + '</button>' +
+      (foto ? '<button class="removeBtn" data-tirar-foto-pessoa="' + esc(p.id) +
+        '" title="Tirar a foto" aria-label="Tirar a foto de ' + esc(p.nome) + '">✕</button>' : "") +
       '<button class="removeBtn" data-remover-pessoa="' + esc(p.id) + '">Remover</button></div>';
   }).join("") || '<div class="empty">Nenhuma pessoa ativa.</div>';
   $("manageCats").innerHTML = Object.keys(dados.categorias).map(function (id) {
@@ -845,14 +959,213 @@ function renderGerenciar() {
 function render() {
   $("metaBig").textContent = fmtMeta(dados.meta);
   $("btnEditMeta").hidden = !ehAdmin;
-  $("actions").hidden = !ehAdmin;
-  $("managePanel").hidden = !ehAdmin;
+  renderActions();
   renderStatus();
+  renderConfiguracoes();
+  renderPerfil();
   renderPessoas();
   renderRelatorios();
   renderFiltros();
   renderHistorico();
   if (ehAdmin) renderGerenciar();
+}
+
+
+/* ---------- configurações / meu perfil ---------- */
+function textoAcesso() {
+  if (ehAdmin) return "Conectado como <b>" + esc(usuario.email || "") + "</b> — você pode lançar, editar e apagar.";
+  if (usuario) return "Conectado como <b>" + esc(usuario.email || "") + "</b> — somente leitura. Quem mexe é só o Loy.";
+  return "Não conectado — somente leitura. Quem lança e edita é só o Loy.";
+}
+function renderActions() {
+  /* Guardado/Gasto aparecem SÓ no aparelho do Loy logado:
+     pra visitante os botões nem existem na tela. */
+  if (!ehAdmin) {
+    if (actionsBuilt) { $("actions").innerHTML = ""; actionsBuilt = false; }
+    return;
+  }
+  if (actionsBuilt) return;
+  $("actions").innerHTML =
+    '<button class="bigBtn guardado" id="btnNewGuardado">＋ Guardado</button>' +
+    '<button class="bigBtn gasto" id="btnNewGasto">＋ Gasto</button>';
+  actionsBuilt = true;
+}
+function renderConfiguracoes() {
+  $("settingsAccessStatus").innerHTML = textoAcesso();
+  var btn = $("btnSettingsAccess");
+  btn.textContent = usuario ? "Sair da conta" : "🔐 Entrar como Loy";
+  btn.className = "settingsBtn" + (usuario ? " danger" : "");
+  if (!ehAdmin) {
+    /* visitante/outra conta: nenhum controle de gerenciar no DOM */
+    if (settingsAdminBuilt) { $("settingsAdmin").innerHTML = ""; settingsAdminBuilt = false; }
+    return;
+  }
+  if (!settingsAdminBuilt) {
+    $("settingsAdmin").innerHTML =
+      '<section class="settingsSection"><h4>Meta</h4>' +
+        '<p class="settingsLine">Meta atual: <b id="settingsMetaValue"></b> por pessoa</p>' +
+        '<button class="settingsBtn" id="btnSettingsEditMeta">✎ Editar a meta</button></section>' +
+      '<section class="settingsSection"><h4>Gerenciar</h4>' +
+        '<p class="manageLbl">Pessoas</p>' +
+        '<div class="manageList" id="managePeople"></div>' +
+        '<div class="manageRow"><input id="newPersonName" type="text" placeholder="Nome da pessoa" autocomplete="off">' +
+        '<button class="goldBtn" id="btnAddPerson">Adicionar</button></div>' +
+        '<p class="manageLbl">Categorias de gasto</p>' +
+        '<div class="chips" id="manageCats"></div>' +
+        '<div class="manageRow"><input id="newCatName" type="text" placeholder="Nova categoria" autocomplete="off">' +
+        '<button class="goldBtn" id="btnAddCat">Criar</button></div>' +
+        '<input id="personPhotoInput" type="file" accept="image/*" hidden>' +
+      '</section>';
+    settingsAdminBuilt = true;
+    $("btnSettingsEditMeta").addEventListener("click", function () {
+      fechar("settingsOverlay");
+      $("btnEditMeta").click();
+    });
+    $("btnAddPerson").addEventListener("click", adicionarPessoa);
+    $("btnAddCat").addEventListener("click", adicionarCategoria);
+    $("newPersonName").addEventListener("keydown", function (e) { if (e.key === "Enter") adicionarPessoa(); });
+    $("newCatName").addEventListener("keydown", function (e) { if (e.key === "Enter") adicionarCategoria(); });
+    $("personPhotoInput").addEventListener("change", function (e) {
+      var arq = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (arq && pessoaFotoAlvoId) processarFotoPessoa(pessoaFotoAlvoId, arq);
+    });
+  }
+  $("settingsMetaValue").textContent = fmtUS(dados.meta);
+  renderGerenciar();
+}
+function fotoPerfilAtual() {
+  return perfilFotoPendente !== undefined ? perfilFotoPendente : dados.perfil.foto;
+}
+function renderPerfil() {
+  var nome = dados.perfil.nome || "Loy";
+  var foto = fotoPerfilAtual();
+  $("profileAvatar").innerHTML = foto
+    ? '<img src="' + esc(foto) + '" alt="Foto de ' + esc(nome) + '">'
+    : esc(nome.trim().charAt(0).toUpperCase() || "L");
+  $("profileName").textContent = nome;
+  $("profileStatus").innerHTML = textoAcesso();
+  var btn = $("btnProfileAccess");
+  btn.textContent = usuario ? "Sair da conta" : "🔐 Entrar como Loy";
+  btn.className = "settingsBtn" + (usuario ? " danger" : "");
+  if (!ehAdmin) {
+    if (profileAdminBuilt) { $("profileAdmin").innerHTML = ""; profileAdminBuilt = false; }
+    perfilFotoPendente = undefined;
+    perfilNomeSujo = false;
+    return;
+  }
+  if (!profileAdminBuilt) {
+    $("profileAdmin").innerHTML =
+      '<section class="settingsSection"><h4>Editar perfil</h4>' +
+        '<label class="fld" for="profileNameInput">Nome</label>' +
+        '<input id="profileNameInput" type="text" maxlength="40" autocomplete="off" placeholder="Loy">' +
+        '<div class="photoRow">' +
+          '<button class="goldBtn" id="btnProfilePhoto">📷 Escolher foto</button>' +
+          '<button class="ghostBtn" id="btnProfilePhotoRemove">Tirar foto</button>' +
+        '</div>' +
+        '<input id="profilePhotoInput" type="file" accept="image/*" hidden>' +
+        '<p class="photoHint">A foto é reduzida no próprio telefone antes de salvar, pra nuvem ficar leve. Ela aparece no seu cartão, no canto, ao lado do nome.</p>' +
+        '<div class="formErr" id="profileErr"></div>' +
+        '<div class="sheetBtns"><button class="btnSave" id="btnSaveProfile">Salvar perfil</button></div>' +
+      '</section>';
+    profileAdminBuilt = true;
+    $("profileNameInput").addEventListener("input", function () { perfilNomeSujo = true; });
+    $("btnProfilePhoto").addEventListener("click", function () { $("profilePhotoInput").click(); });
+    $("profilePhotoInput").addEventListener("change", function (e) {
+      var arq = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (arq) processarFotoPerfil(arq);
+    });
+    $("btnProfilePhotoRemove").addEventListener("click", function () {
+      perfilFotoPendente = null;
+      renderPerfil();
+    });
+    $("btnSaveProfile").addEventListener("click", salvarPerfil);
+  }
+  if (!perfilNomeSujo) $("profileNameInput").value = nome;
+}
+function sincronizarFotoLoy(foto) {
+  dados.perfil.foto = foto;
+  if (dados.pessoas["p-loy"]) dados.pessoas["p-loy"].foto = foto;
+}
+function salvarPerfil() {
+  if (!ehAdmin || !profileAdminBuilt) return;
+  var nome = $("profileNameInput").value.trim().slice(0, 40);
+  if (!nome) return mostrarErro("profileErr", "Escreva o nome que vai aparecer no perfil.");
+  mostrarErro("profileErr", "");
+  dados.perfil.nome = nome;
+  if (dados.pessoas["p-loy"]) dados.pessoas["p-loy"].nome = nome;
+  if (perfilFotoPendente !== undefined) sincronizarFotoLoy(perfilFotoPendente);
+  perfilFotoPendente = undefined;
+  perfilNomeSujo = false;
+  salvar("👤 Perfil salvo!");
+}
+/* Reduz a foto no aparelho (lado máximo 256px, JPEG) antes de guardar. */
+function reduzirFoto(arquivo) {
+  return new Promise(function (resolve, reject) {
+    var leitor = new FileReader();
+    leitor.onerror = reject;
+    leitor.onload = function () {
+      var img = new Image();
+      img.onerror = reject;
+      img.onload = function () {
+        try {
+          var dim = dimensoesFoto(img.naturalWidth || img.width, img.naturalHeight || img.height, 256);
+          var canvas = document.createElement("canvas");
+          canvas.width = dim.largura;
+          canvas.height = dim.altura;
+          canvas.getContext("2d").drawImage(img, 0, 0, dim.largura, dim.altura);
+          var qualidade = 0.82;
+          var url = canvas.toDataURL("image/jpeg", qualidade);
+          while (url.length > 180000 && qualidade > 0.45) {
+            qualidade -= 0.12;
+            url = canvas.toDataURL("image/jpeg", qualidade);
+          }
+          resolve(fotoValida(url));
+        } catch (e) { reject(e); }
+      };
+      img.src = leitor.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+}
+function processarFotoPerfil(arquivo) {
+  reduzirFoto(arquivo).then(function (url) {
+    if (!url) throw new Error("foto inválida");
+    perfilFotoPendente = url;
+    renderPerfil();
+    toast("📷 Foto pronta — toque em Salvar perfil.");
+  }).catch(function () {
+    mostrarErro("profileErr", "Não consegui usar essa foto. Tente outra imagem.");
+  });
+}
+function processarFotoPessoa(pessoaId, arquivo) {
+  if (!ehAdmin || !dados.pessoas[pessoaId]) return;
+  reduzirFoto(arquivo).then(function (url) {
+    if (!url) throw new Error("foto inválida");
+    dados.pessoas[pessoaId].foto = url;
+    if (pessoaId === "p-loy") dados.perfil.foto = url;
+    salvar("📷 Foto de " + dados.pessoas[pessoaId].nome + " salva!");
+  }).catch(function () {
+    toast("⚠️ Não consegui usar essa foto. Tente outra imagem.");
+  });
+}
+function tirarFotoPessoa(pessoaId) {
+  if (!ehAdmin || !dados.pessoas[pessoaId]) return;
+  dados.pessoas[pessoaId].foto = null;
+  if (pessoaId === "p-loy") dados.perfil.foto = null;
+  salvar("Foto de " + dados.pessoas[pessoaId].nome + " removida.");
+}
+function abrirAcesso(origemOverlay) {
+  if (usuario) {
+    confirmar("Sair da conta?", "Você volta a ser somente leitura até entrar de novo.",
+      "Sim, sair", function () { if (auth) auth.signOut(); });
+  } else {
+    retornoAposLogin = origemOverlay || null;
+    mostrarErro("loginErr", "");
+    abrir("loginOverlay");
+    setTimeout(function () { $("loginEmail").focus(); }, 250);
+  }
 }
 
 /* ---------- salvar na nuvem (só admin; regras conferem no servidor) ---------- */
@@ -1033,7 +1346,7 @@ function adicionarPessoa() {
     var maiorOrdem = Object.keys(dados.pessoas).reduce(function (m, id) {
       return Math.max(m, dados.pessoas[id].ordem || 0);
     }, 0);
-    dados.pessoas[novoId("p")] = { nome: nome, ativo: true, ordem: maiorOrdem + 1 };
+    dados.pessoas[novoId("p")] = { nome: nome, ativo: true, ordem: maiorOrdem + 1, foto: null };
   }
   $("newPersonName").value = "";
   salvar("👤 " + nome + " entrou na meta!");
@@ -1088,6 +1401,7 @@ function fazerLogin() {
   auth.signInWithEmailAndPassword(email, senha).then(function () {
     fechar("loginOverlay");
     $("loginPass").value = "";
+    if (retornoAposLogin) { abrir(retornoAposLogin); retornoAposLogin = null; }
   }).catch(function (e) {
     var cod = e && e.code ? e.code : "";
     mostrarErro("loginErr",
@@ -1123,20 +1437,18 @@ function ligarEventos() {
   });
   $("btnMetaSave").addEventListener("click", salvarMeta);
   $("btnMetaCancel").addEventListener("click", function () { fechar("metaOverlay"); });
-  $("btnAddPerson").addEventListener("click", adicionarPessoa);
-  $("btnAddCat").addEventListener("click", adicionarCategoria);
-  $("newPersonName").addEventListener("keydown", function (e) { if (e.key === "Enter") adicionarPessoa(); });
-  $("newCatName").addEventListener("keydown", function (e) { if (e.key === "Enter") adicionarCategoria(); });
-  $("btnAccess").addEventListener("click", function () {
-    if (usuario) {
-      confirmar("Sair da conta?", "Você volta a ser somente leitura até entrar de novo.",
-        "Sim, sair", function () { if (auth) auth.signOut(); });
-    } else {
-      mostrarErro("loginErr", "");
-      abrir("loginOverlay");
-      setTimeout(function () { $("loginEmail").focus(); }, 250);
-    }
+  $("btnToggleHistory").addEventListener("click", function () {
+    historicoAberto = !historicoAberto;
+    $("historyBody").hidden = !historicoAberto;
+    $("btnToggleHistory").textContent = historicoAberto ? "Ocultar" : "Mostrar";
+    $("btnToggleHistory").setAttribute("aria-expanded", historicoAberto ? "true" : "false");
   });
+  $("btnSettings").addEventListener("click", function () { abrir("settingsOverlay"); });
+  $("btnProfile").addEventListener("click", function () { abrir("profileOverlay"); });
+  $("btnSettingsClose").addEventListener("click", function () { fechar("settingsOverlay"); });
+  $("btnProfileClose").addEventListener("click", function () { fechar("profileOverlay"); });
+  $("btnSettingsAccess").addEventListener("click", function () { abrirAcesso("settingsOverlay"); });
+  $("btnProfileAccess").addEventListener("click", function () { abrirAcesso("profileOverlay"); });
   $("btnLoginGo").addEventListener("click", fazerLogin);
   $("btnLoginCancel").addEventListener("click", function () { fechar("loginOverlay"); });
   $("loginPass").addEventListener("keydown", function (e) { if (e.key === "Enter") fazerLogin(); });
@@ -1184,10 +1496,18 @@ function ligarEventos() {
         });
       return;
     }
+    var fp = t.closest ? t.closest("[data-foto-pessoa]") : null;
+    if (fp) {
+      pessoaFotoAlvoId = fp.getAttribute("data-foto-pessoa");
+      if (settingsAdminBuilt) $("personPhotoInput").click();
+      return;
+    }
+    var tfp = t.closest ? t.closest("[data-tirar-foto-pessoa]") : null;
+    if (tfp) { tirarFotoPessoa(tfp.getAttribute("data-tirar-foto-pessoa")); return; }
     var rp = t.closest ? t.closest("[data-remover-pessoa]") : null;
     if (rp) removerPessoa(rp.getAttribute("data-remover-pessoa"));
   });
-  ["entryOverlay", "metaOverlay", "loginOverlay", "confirmOverlay"].forEach(function (id) {
+  ["settingsOverlay", "profileOverlay", "entryOverlay", "metaOverlay", "loginOverlay", "confirmOverlay"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === $(id)) fechar(id); });
   });
 }
