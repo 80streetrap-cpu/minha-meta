@@ -156,6 +156,18 @@
   .iconBtn.del { color: #ff8a7a; border-color: rgba(255,120,90,.5); }
   .empty { text-align: center; color: #b9b2a0; font-size: 14px; padding: 18px 8px 14px; line-height: 1.55; }
 
+  /* ---------- relatório mensal: uma linha por mês ---------- */
+  .repRow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px;
+    padding: 11px 2px; border-top: 1px solid rgba(246,201,69,.16); min-width: 0; }
+  .repRow:first-of-type { border-top: none; }
+  .repMes { font-size: 15px; font-weight: 800; letter-spacing: .3px; color: #ffe9a8;
+    white-space: nowrap; }
+  .repVals { margin-left: auto; display: flex; flex-wrap: wrap; gap: 2px 14px;
+    justify-content: flex-end; font-size: 13.5px; color: #b9b2a0; }
+  .repVals b { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .repVals .g b { color: #2bff7e; }
+  .repVals .r b { color: #ff6f61; }
+
   /* ---------- gerenciar (só admin) ---------- */
   .manageRow { display: flex; gap: 9px; margin-top: 10px; }
   .manageRow input { flex: 1; min-width: 0; }
@@ -293,6 +305,12 @@
     <button class="bigBtn guardado" id="btnNewGuardado">＋ Guardado</button>
     <button class="bigBtn gasto" id="btnNewGasto">＋ Gasto</button>
   </div>
+
+  <!-- relatório mensal: uma linha por mês -->
+  <section class="panel">
+    <div class="panelHead"><h2>Relatórios</h2><div class="line"></div></div>
+    <div id="report"></div>
+  </section>
 
   <!-- histórico -->
   <section class="panel">
@@ -582,6 +600,39 @@ function criarLancamentosTodos(d, valor, categoriaId, data, nota, criadoEm, gera
   return saida;
 }
 
+/* Relatório mensal: UMA linha por mês (mais novo primeiro), só meses
+   com lançamento — "Dezembro/2026 — Guardado US$ X · Gastos US$ Y".
+   Totais de todas as pessoas ATIVAS (mesma regra dos cartões e do
+   histórico: pessoa removida some da tela, lançamentos ficam guardados
+   e voltam se ela for readicionada). */
+var MESES_PT = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+function rotuloMes(mes) { /* "2026-12" -> "Dezembro/2026" */
+  var p = String(mes || "").split("-");
+  var nome = MESES_PT[Number(p[1]) - 1];
+  return nome && p[0] ? nome + "/" + p[0] : String(mes || "");
+}
+function relatorioMensal(d) {
+  var ativas = {};
+  pessoasAtivas(d).forEach(function (p) { ativas[p.id] = true; });
+  var porMes = {};
+  Object.keys(d.lancamentos).forEach(function (id) {
+    var l = d.lancamentos[id];
+    if (!ativas[l.pessoaId]) return;
+    var mes = String(l.data || "").slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(mes)) return;
+    if (!porMes[mes]) porMes[mes] = { mes: mes, guardado: 0, gastos: 0 };
+    if (l.tipo === "guardado") porMes[mes].guardado += l.valor;
+    else porMes[mes].gastos += l.valor;
+  });
+  return Object.keys(porMes).sort().reverse().map(function (mes) {
+    var r = porMes[mes];
+    return { mes: mes, rotulo: rotuloMes(mes),
+      guardado: Math.round(r.guardado * 100) / 100,
+      gastos: Math.round(r.gastos * 100) / 100 };
+  });
+}
+
 /* "500" / "500,50" / "1.234,56" / "1234.56" / "US$ 500" -> número ou NaN */
 function parseValor(txt) {
   if (typeof txt === "number") return txt;
@@ -765,6 +816,22 @@ function renderHistorico() {
   }).join("");
 }
 
+function renderRelatorios() {
+  var meses = relatorioMensal(dados);
+  if (!meses.length) {
+    $("report").innerHTML = '<div class="empty">Sem lançamentos ainda. 📊<br>' +
+      'Quando tiver movimento, cada mês aparece aqui numa linha só.</div>';
+    return;
+  }
+  $("report").innerHTML = meses.map(function (m) {
+    return '<div class="repRow"><span class="repMes">' + esc(m.rotulo) + '</span>' +
+      '<span class="repVals">' +
+        '<span class="g">Guardado <b>' + fmtUS(m.guardado) + '</b></span>' +
+        '<span class="r">Gastos <b>' + fmtUS(m.gastos) + '</b></span>' +
+      '</span></div>';
+  }).join("");
+}
+
 function renderGerenciar() {
   $("managePeople").innerHTML = pessoasAtivas(dados).map(function (p) {
     return '<div class="manageItem"><span class="grow">👤 ' + esc(p.nome) + '</span>' +
@@ -782,6 +849,7 @@ function render() {
   $("managePanel").hidden = !ehAdmin;
   renderStatus();
   renderPessoas();
+  renderRelatorios();
   renderFiltros();
   renderHistorico();
   if (ehAdmin) renderGerenciar();
