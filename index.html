@@ -213,6 +213,20 @@
     box-shadow: inset 0 1px 0 rgba(255,244,205,.5), inset 0 -8px 14px rgba(0,0,0,.4); }
   label.fld { display: block; margin: 12px 0 5px; font-size: 11.5px; font-weight: 800;
     letter-spacing: 1.8px; text-transform: uppercase; color: #b9b2a0; }
+  /* pra quem é o gasto: Todos (mesmo valor pra cada um) OU uma pessoa */
+  .alvoChips { display: flex; flex-wrap: wrap; gap: 9px; }
+  .alvoChip { border-radius: 13px; padding: 12px 16px; cursor: pointer; flex: 1 1 auto;
+    min-width: 0; font-size: 15px; font-weight: 800; letter-spacing: .4px; color: #e8e2d0;
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+    border: 1.5px solid rgba(246,201,69,.45);
+    box-shadow: inset 0 1px 0 rgba(255,244,205,.25), inset 0 -8px 14px rgba(0,0,0,.35);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .alvoChip.todos { flex: 1 1 100%; font-size: 15.5px; }
+  .alvoChip.sel { color: #1a1405; border-color: #ffe9a8;
+    background: linear-gradient(180deg, #ffe9a8, #f6c945 60%, #d9a521);
+    box-shadow: 0 6px 16px rgba(246,201,69,.3), inset 0 1px 0 rgba(255,255,255,.6); }
+  .splitPreview { margin-top: 8px; font-size: 13.5px; font-weight: 700; color: #f6c945;
+    line-height: 1.45; }
   input, select { width: 100%; border-radius: 12px; padding: 13px 14px; font-size: 16.5px;
     color: #fff; background: rgba(0,0,0,.55);
     border: 1.5px solid rgba(246,201,69,.5); outline: none; font-family: inherit; }
@@ -321,10 +335,17 @@
       <button type="button" id="kindGuardado">💚 Guardado</button>
       <button type="button" id="kindGasto">🧾 Gasto</button>
     </div>
-    <label class="fld" for="entryPerson">Quem</label>
-    <select id="entryPerson"></select>
-    <label class="fld" for="entryValue">Valor (US$)</label>
+    <div id="personWrap">
+      <label class="fld" for="entryPerson">Quem</label>
+      <select id="entryPerson"></select>
+    </div>
+    <div id="gastoAlvoWrap" hidden>
+      <label class="fld">Pra quem é esse gasto?</label>
+      <div class="alvoChips" id="gastoAlvo"></div>
+    </div>
+    <label class="fld" for="entryValue" id="entryValueLabel">Valor (US$)</label>
     <input id="entryValue" type="text" inputmode="decimal" placeholder="500" autocomplete="off">
+    <div class="splitPreview" id="splitPreview" hidden></div>
     <div id="catWrap" hidden>
       <label class="fld" for="entryCat">Categoria</label>
       <select id="entryCat"></select>
@@ -463,7 +484,10 @@ function normalizarDados(raw) {
         categoriaId: l.categoriaId ? String(l.categoriaId) : null,
         data: /^\d{4}-\d{2}-\d{2}$/.test(l.data || "") ? l.data : "2026-01-01",
         nota: l.nota ? String(l.nota) : "",
-        criadoEm: typeof l.criadoEm === "number" ? l.criadoEm : 0
+        criadoEm: typeof l.criadoEm === "number" ? l.criadoEm : 0,
+        grupoId: l.grupoId ? String(l.grupoId) : null,
+        grupoValor: typeof l.grupoValor === "number" && l.grupoValor > 0 ? l.grupoValor : null,
+        grupoQtd: typeof l.grupoQtd === "number" && l.grupoQtd > 1 ? l.grupoQtd : null
       };
     });
   }
@@ -530,8 +554,32 @@ function lancamentosVisiveis(d, filtroPessoaId) {
     .map(function (id) {
       var l = d.lancamentos[id];
       return { id: id, pessoaId: l.pessoaId, tipo: l.tipo, valor: l.valor,
-        categoriaId: l.categoriaId, data: l.data, nota: l.nota, criadoEm: l.criadoEm };
+        categoriaId: l.categoriaId, data: l.data, nota: l.nota, criadoEm: l.criadoEm,
+        grupoId: l.grupoId || null, grupoValor: l.grupoValor || null,
+        grupoQtd: l.grupoQtd || null };
     });
+}
+
+/* "Todos": o MESMO valor cheio vai pra cada pessoa ativa
+   (35 -> 35 pro Loy, 35 pra Lúcia, 35 pro Caio; NÃO divide).
+   Um lançamento por pessoa, mesma categoria/data/nota, ligados
+   pelo mesmo grupoId (com valor e quantidade, pra o histórico
+   mostrar que foi lançado pra todos).
+   gerarId(prefixo) cria ids únicos. Devolve { id: registro, ... }. */
+function criarLancamentosTodos(d, valor, categoriaId, data, nota, criadoEm, gerarId) {
+  var pessoas = pessoasAtivas(d);
+  var grupoId = gerarId("g");
+  var valorRedondo = Math.round(valor * 100) / 100;
+  var saida = {};
+  pessoas.forEach(function (p, i) {
+    saida[gerarId("l")] = {
+      pessoaId: p.id, tipo: "gasto", valor: valorRedondo,
+      categoriaId: categoriaId, data: data, nota: nota || "",
+      criadoEm: criadoEm + (pessoas.length - 1 - i),
+      grupoId: grupoId, grupoValor: valorRedondo, grupoQtd: pessoas.length
+    };
+  });
+  return saida;
 }
 
 /* "500" / "500,50" / "1.234,56" / "1234.56" / "US$ 500" -> número ou NaN */
@@ -580,6 +628,7 @@ var usuario = null;
 var ehAdmin = false;
 var filtro = "todas";
 var tipoLanc = "guardado";
+var gastoAlvo = "todos";   /* "todos" = mesmo valor cheio pra cada um; ou o id de uma pessoa */
 var editandoId = null;
 var confirmCb = null;
 var dbRef = null, auth = null, sdkOk = false;
@@ -699,7 +748,8 @@ function renderHistorico() {
     var cat = l.categoriaId && dados.categorias[l.categoriaId]
       ? dados.categorias[l.categoriaId].nome : "";
     var titulo = l.tipo === "guardado" ? nome + " guardou" : nome + " · " + (cat || "Gasto");
-    var sub = fmtData(l.data) + (l.nota ? " · " + l.nota : "");
+    var sub = fmtData(l.data) + (l.nota ? " · " + l.nota : "") +
+      (l.grupoId ? " · 👥 mesmo valor pra todos (" + l.grupoQtd + ")" : "");
     var botoes = ehAdmin
       ? '<div class="txBtns">' +
           '<button class="iconBtn" data-editar="' + esc(l.id) + '" title="Editar" aria-label="Editar">✎</button>' +
@@ -782,6 +832,45 @@ function aplicarTipo() {
   $("kindGuardado").className = tipoLanc === "guardado" ? "selG" : "";
   $("kindGasto").className = tipoLanc === "gasto" ? "selR" : "";
   $("catWrap").hidden = tipoLanc !== "gasto";
+  /* guardado: escolhe a pessoa no select; gasto: botões escondidos
+     na folha — "Todos" (mesmo valor pra cada um) ou o nome da pessoa */
+  $("personWrap").hidden = tipoLanc !== "guardado";
+  $("gastoAlvoWrap").hidden = tipoLanc !== "gasto";
+  $("entryHint").textContent = tipoLanc === "gasto"
+    ? (editandoId ? "Editando um lançamento só — os dos outros não mudam."
+                  : "Toque em Todos e o mesmo valor vai pra cada um — ou toque no nome de quem é o gasto.")
+    : "Guardado soma na barrinha da meta. Gasto entra nas contas.";
+  if (tipoLanc === "gasto") renderAlvoGasto();
+  atualizarPreviewDivisao();
+}
+function renderAlvoGasto() {
+  var pessoas = pessoasAtivas(dados);
+  if (gastoAlvo !== "todos" && !pessoas.some(function (p) { return p.id === gastoAlvo; })) {
+    gastoAlvo = editandoId ? (pessoas.length ? pessoas[0].id : "todos") : "todos";
+  }
+  var html = "";
+  if (!editandoId) {
+    html += '<button type="button" class="alvoChip todos' +
+      (gastoAlvo === "todos" ? " sel" : "") + '" data-alvo="todos">' +
+      'Todos</button>';
+  }
+  pessoas.forEach(function (p) {
+    html += '<button type="button" class="alvoChip' +
+      (gastoAlvo === p.id ? " sel" : "") + '" data-alvo="' + esc(p.id) + '">' +
+      esc(p.nome) + '</button>';
+  });
+  $("gastoAlvo").innerHTML = html;
+}
+function atualizarPreviewDivisao() {
+  var praTodos = tipoLanc === "gasto" && !editandoId && gastoAlvo === "todos";
+  $("entryValueLabel").textContent = praTodos ? "Valor pra cada um (US$)" : "Valor (US$)";
+  var prev = $("splitPreview");
+  if (!praTodos) { prev.hidden = true; prev.textContent = ""; return; }
+  var pessoas = pessoasAtivas(dados);
+  var valor = parseValor($("entryValue").value);
+  prev.hidden = false;
+  prev.textContent = (valor > 0 ? "👥 " + fmtUS(valor) + " pra cada um: " : "👥 O mesmo valor vai pra cada um: ") +
+    (pessoas.length ? pessoas.map(function (p) { return p.nome; }).join(", ") : "—");
 }
 function abrirLancamento(tipo, idEditar) {
   if (!ehAdmin) return;
@@ -792,6 +881,7 @@ function abrirLancamento(tipo, idEditar) {
   if (editandoId && dados.lancamentos[editandoId]) {
     var l = dados.lancamentos[editandoId];
     tipoLanc = l.tipo;
+    gastoAlvo = l.pessoaId;   /* editar é sempre uma parte/pessoa só */
     $("entryTitle").textContent = "Editar lançamento";
     $("entryPerson").value = l.pessoaId;
     $("entryValue").value = String(l.valor).replace(".", ",");
@@ -800,6 +890,7 @@ function abrirLancamento(tipo, idEditar) {
     $("entryNote").value = l.nota || "";
   } else {
     tipoLanc = tipo;
+    gastoAlvo = "todos";   /* gasto novo já abre no botão "Todos" */
     $("entryTitle").textContent = tipo === "guardado" ? "💚 Guardado" : "🧾 Gasto";
     $("entryValue").value = "";
     $("entryDate").value = hojeISO();
@@ -814,9 +905,12 @@ function abrirLancamento(tipo, idEditar) {
 function salvarLancamento() {
   if (!ehAdmin) return;
   var valor = parseValor($("entryValue").value);
-  var pessoaId = $("entryPerson").value;
+  var praTodos = tipoLanc === "gasto" && !editandoId && gastoAlvo === "todos";
+  var pessoaId = tipoLanc === "gasto" ? gastoAlvo : $("entryPerson").value;
   var data = $("entryDate").value || hojeISO();
-  if (!pessoaId) return mostrarErro("entryErr", "Escolha quem é a pessoa.");
+  if (!praTodos && !pessoaId) return mostrarErro("entryErr", "Escolha quem é a pessoa.");
+  if (praTodos && !pessoasAtivas(dados).length)
+    return mostrarErro("entryErr", "Não tem nenhuma pessoa ativa.");
   if (!(valor > 0)) return mostrarErro("entryErr", "Digite um valor maior que zero. Ex.: 500");
   var categoriaId = null;
   if (tipoLanc === "gasto") {
@@ -829,12 +923,24 @@ function salvarLancamento() {
     }
     if (!categoriaId) return mostrarErro("entryErr", "Escolha a categoria do gasto.");
   }
+  if (praTodos) {
+    /* botão "Todos": o valor cheio vai pra cada um, sem dividir */
+    var novos = criarLancamentosTodos(dados, valor, categoriaId, data,
+      $("entryNote").value.trim(), Date.now(), novoId);
+    Object.keys(novos).forEach(function (id) { dados.lancamentos[id] = novos[id]; });
+    fechar("entryOverlay");
+    salvar("🧾 " + fmtUS(valor) + " pra cada um dos " + Object.keys(novos).length + "!");
+    return;
+  }
+  /* lançamento de uma pessoa só. Editar um lançamento de "Todos"
+     desliga ele do grupo (vira lançamento individual). */
   var registro = {
     pessoaId: pessoaId, tipo: tipoLanc, valor: Math.round(valor * 100) / 100,
     categoriaId: categoriaId, data: data,
     nota: $("entryNote").value.trim(),
     criadoEm: editandoId && dados.lancamentos[editandoId]
-      ? dados.lancamentos[editandoId].criadoEm : Date.now()
+      ? dados.lancamentos[editandoId].criadoEm : Date.now(),
+    grupoId: null, grupoValor: null, grupoQtd: null
   };
   dados.lancamentos[editandoId || novoId("l")] = registro;
   fechar("entryOverlay");
@@ -933,6 +1039,7 @@ function ligarEventos() {
   $("btnNewGasto").addEventListener("click", function () { abrirLancamento("gasto"); });
   $("kindGuardado").addEventListener("click", function () { tipoLanc = "guardado"; aplicarTipo(); });
   $("kindGasto").addEventListener("click", function () { tipoLanc = "gasto"; aplicarTipo(); });
+  $("entryValue").addEventListener("input", atualizarPreviewDivisao);
   $("entryCat").addEventListener("change", function () {
     $("newCatWrap").hidden = $("entryCat").value !== "__nova";
     if (!$("newCatWrap").hidden) $("entryNewCat").focus();
@@ -976,13 +1083,31 @@ function ligarEventos() {
     var filtroBtn = t.closest ? t.closest("[data-filtro]") : null;
     if (filtroBtn) { filtro = filtroBtn.getAttribute("data-filtro"); renderFiltros(); renderHistorico(); return; }
     if (!ehAdmin) return;
+    var alvo = t.closest ? t.closest("[data-alvo]") : null;
+    if (alvo) {
+      gastoAlvo = alvo.getAttribute("data-alvo");
+      renderAlvoGasto();
+      atualizarPreviewDivisao();
+      return;
+    }
     var ed = t.closest ? t.closest("[data-editar]") : null;
     if (ed) { abrirLancamento(null, ed.getAttribute("data-editar")); return; }
     var ap = t.closest ? t.closest("[data-apagar]") : null;
     if (ap) {
       var id = ap.getAttribute("data-apagar");
       var l = dados.lancamentos[id];
-      if (l) confirmar("Apagar este lançamento?",
+      if (l && l.grupoId) {
+        /* apagar um do grupo apaga SÓ aquele; os dos outros ficam */
+        var dono = dados.pessoas[l.pessoaId] ? dados.pessoas[l.pessoaId].nome : "essa pessoa";
+        confirmar("Apagar só o de " + dono + "?",
+          "Este gasto de " + fmtUS(l.valor) + " foi lançado igual pra " + l.grupoQtd +
+          " pessoas. Apagando aqui, sai só o de " + dono +
+          " — os dos outros ficam. Isso não tem volta.",
+          "Sim, apagar só este", function () {
+            delete dados.lancamentos[id];
+            salvar("🗑 O de " + dono + " foi apagado. Os outros ficaram.");
+          });
+      } else if (l) confirmar("Apagar este lançamento?",
         (l.tipo === "guardado" ? "Guardado" : "Gasto") + " de " + fmtUS(l.valor) +
         " em " + fmtData(l.data) + ". Isso não tem volta.",
         "Sim, apagar", function () {
