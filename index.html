@@ -1310,9 +1310,9 @@ function renderPerfil() {
             '<button type="button" class="goldBtn bigPhotoBtn" id="btnClaimFoto">📷 Escolher minha foto</button>' +
           '</div>' +
           '<input id="claimFotoInput" type="file" accept="image/*" hidden>' +
-          '<p class="photoHint">Escolha a foto agora ou depois, no seu perfil. Quem lança os valores continua sendo só o Loy.</p>' +
+          '<p class="photoHint">Escolheu a foto, já salva sozinho e aparece no seu cartão. Quem lança os valores continua sendo só o Loy.</p>' +
           '<div class="formErr" id="profileErr"></div>' +
-          '<div class="sheetBtns"><button class="btnSave" id="btnClaimPessoa">✓ Sou essa pessoa — criar meu perfil</button></div>' +
+          '<div class="sheetBtns"><button class="btnSave" id="btnClaimPessoa">💾 Salvar meu perfil</button></div>' +
         '</section>';
       profileAdminBuilt = true;
       $("btnClaimPessoa").addEventListener("click", function () {
@@ -1332,7 +1332,13 @@ function renderPerfil() {
           claimFoto = url;
           mostrarErro("profileErr", "");
           renderPerfil();
-          toast("📷 Foto pronta — toque em Sou essa pessoa pra criar seu perfil.");
+          /* auto-salva: reivindica o perfil + grava a foto na hora,
+             cartão da página inicial atualiza já */
+          var pidClaim = $("claimPessoa") ? $("claimPessoa").value : null;
+          return reivindicar(pidClaim, url).then(function (ok) {
+            if (ok) claimFoto = null;
+            else mostrarErro("profileErr", "A foto ainda não salvou. Toque em 💾 Salvar meu perfil pra tentar de novo.");
+          });
         }).catch(function () {
           mostrarErro("profileErr", "Não consegui usar essa foto. Tente outra imagem.");
         });
@@ -1364,11 +1370,11 @@ function renderPerfil() {
           '<button class="ghostBtn" id="btnProfilePhotoRemove">Tirar foto</button>' +
         '</div>' +
         '<input id="profilePhotoInput" type="file" accept="image/*" hidden>' +
-        '<p class="photoHint">Toque na foto grande lá em cima ou nesse botão pra trocar. Depois toque em Salvar perfil. A foto aparece no seu cartão, ao lado do nome.</p>' +
+        '<p class="photoHint">Escolheu a foto, já salva sozinho e aparece no seu cartão, ao lado do nome. O botão abaixo salva só o nome.</p>' +
         '<label class="fld" for="profileNameInput">Nome</label>' +
         '<input id="profileNameInput" type="text" maxlength="40" autocomplete="off" placeholder="Seu nome">' +
         '<div class="formErr" id="profileErr"></div>' +
-        '<div class="sheetBtns"><button class="btnSave" id="btnSaveProfile">Salvar perfil</button></div>' +
+        '<div class="sheetBtns"><button class="btnSave" id="btnSaveProfile">💾 Salvar nome</button></div>' +
       '</section>';
     profileAdminBuilt = true;
     $("profileNameInput").addEventListener("input", function () { perfilNomeSujo = true; });
@@ -1381,6 +1387,7 @@ function renderPerfil() {
     $("btnProfilePhotoRemove").addEventListener("click", function () {
       perfilFotoPendente = null;
       renderPerfil();
+      salvarFotoPerfilAuto(null);
     });
     $("btnSaveProfile").addEventListener("click", salvarPerfil);
   }
@@ -1450,12 +1457,34 @@ function reduzirFoto(arquivo) {
     leitor.readAsDataURL(arquivo);
   });
 }
+function salvarFotoPerfilAuto(foto) {
+  var pid = minhaPessoaId();
+  if (!ehAdmin && pid) {
+    if (!perfisRef) { mostrarErro("profileErr", "Sem conexão agora. A foto ainda não salvou — tente de novo."); return; }
+    var nomeAtual = perfilEfetivo(dados, perfis, pid).nome;
+    perfis[pid] = { uid: usuario.uid, nome: nomeAtual, foto: foto };
+    perfilFotoPendente = undefined;
+    render(); /* cartão atualiza já */
+    perfisRef.child(pid).update({ foto: foto }).then(function () {
+      toast(foto ? "✅ Foto salva!" : "✅ Foto removida!");
+      render();
+    }).catch(function () {
+      mostrarErro("profileErr", "Não consegui salvar a foto agora. Confira a conexão e escolha a foto de novo.");
+    });
+    return;
+  }
+  if (ehAdmin) {
+    sincronizarFotoLoy(foto);
+    perfilFotoPendente = undefined;
+    salvar(foto ? "✅ Foto salva!" : "✅ Foto removida!");
+  }
+}
 function processarFotoPerfil(arquivo) {
   reduzirFoto(arquivo).then(function (url) {
     if (!url) throw new Error("foto inválida");
     perfilFotoPendente = url;
     renderPerfil();
-    toast("📷 Foto pronta — toque em Salvar perfil.");
+    salvarFotoPerfilAuto(url);
   }).catch(function () {
     mostrarErro("profileErr", "Não consegui usar essa foto. Tente outra imagem.");
   });
@@ -1532,16 +1561,20 @@ function abrirAcesso(origemOverlay, modo) {
 /* Vínculo conta<->pessoa: o primeiro a reivindicar fica com o nome;
    as regras do servidor impedem outra conta de tomar o lugar.
    O Loy pode liberar em Configurações › Gerenciar. */
+var reivindicando = false;
 function reivindicar(pessoaId, fotoCadastro) {
+  if (reivindicando) return Promise.resolve(false);
   if (!usuario || ehAdmin || !pessoaId || !dados.pessoas[pessoaId]) return Promise.resolve(false);
   if (!perfisRef) { toast("⚠️ Sem conexão agora. Tente de novo em instantes."); return Promise.resolve(false); }
   var base = perfilEfetivo(dados, perfis, pessoaId);
   var fotoFinal = fotoCadastro || base.foto || null;
+  reivindicando = true;
   return new Promise(function (resolve) {
     perfisRef.child(pessoaId).transaction(function (atual) {
       if (atual) return; /* já tem dono: aborta */
       return { uid: usuario.uid, nome: base.nome, foto: fotoFinal };
     }, function (erro, confirmado) {
+      reivindicando = false;
       if (erro) {
         toast(perfisNegado
           ? "⏳ O login da família ainda está sendo liberado. Tente daqui a pouco."
@@ -1551,7 +1584,11 @@ function reivindicar(pessoaId, fotoCadastro) {
         toast("⚠️ Esse nome já tem login. Se for você, entre com a sua conta; se não, fale com o Loy.");
         resolve(false);
       } else {
-        toast("👋 Pronto, " + base.nome + "! Agora você cuida da sua foto e do seu nome.");
+        /* otimista: cartão da página inicial mostra a foto já,
+           sem esperar o listener da nuvem voltar */
+        perfis[pessoaId] = { uid: usuario.uid, nome: base.nome, foto: fotoFinal };
+        toast(fotoCadastro ? "✅ Foto salva!" :
+          "👋 Pronto, " + base.nome + "! Agora você cuida da sua foto e do seu nome.");
         resolve(true);
       }
       render();
