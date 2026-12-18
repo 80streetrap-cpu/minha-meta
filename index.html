@@ -1078,11 +1078,27 @@ function renderConfiguracoes() {
         '<div class="manageRow"><input id="newCatName" type="text" placeholder="Nova categoria" autocomplete="off">' +
         '<button class="goldBtn" id="btnAddCat">Criar</button></div>' +
         '<input id="personPhotoInput" type="file" accept="image/*" hidden>' +
-      '</section>';
+      '</section>' +
+      '<section class="settingsSection"><h4>Zerar</h4>' +
+        '<p class="settingsLine">Apaga todos os lançamentos (guardado e gasto) de todo mundo. ' +
+        'As pessoas, as fotos, as categorias e a meta ficam.</p>' +
+        '<button class="settingsBtn danger" id="btnZerarDados">🧹 Zerar todos os dados</button></section>';
     settingsAdminBuilt = true;
     $("btnSettingsEditMeta").addEventListener("click", function () {
       fechar("settingsOverlay");
       $("btnEditMeta").click();
+    });
+    $("btnZerarDados").addEventListener("click", function () {
+      var n = Object.keys(dados.lancamentos).length;
+      confirmar("Zerar todos os dados?",
+        "Isso apaga " + n + (n === 1 ? " lançamento" : " lançamentos") +
+        " (guardado e gasto) de todo mundo: todo mundo volta pra 0% e as contas do mês pra US$ 0. " +
+        "As pessoas, as fotos, as categorias e a meta de " + fmtUS(dados.meta) + " ficam. Não tem como desfazer.",
+        "Sim, zerar tudo",
+        function () {
+          dados.lancamentos = {};
+          salvar("🧹 Dados zerados — todo mundo no 0%.");
+        });
     });
     $("btnAddPerson").addEventListener("click", adicionarPessoa);
     $("btnAddCat").addEventListener("click", adicionarCategoria);
