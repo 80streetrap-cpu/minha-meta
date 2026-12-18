@@ -261,6 +261,11 @@
   .signupPhotoRow { display: flex; align-items: center; gap: 13px; margin-top: 8px; }
   .signupAvatar { width: 58px; height: 58px; font-size: 24px; }
   .signupPhotoRow .goldBtn { flex: 1; }
+  .bigPhotoBtn { padding: 16px 16px; font-size: 16.5px; border-radius: 14px; }
+  .profileAvatar.tappable { cursor: pointer; position: relative; }
+  .profileAvatar.tappable::after { content: "📷"; position: absolute; left: 50%; bottom: 1px;
+    transform: translateX(-50%); font-size: 15px; line-height: 1.25;
+    background: rgba(13,12,10,.78); border-radius: 999px; padding: 1px 7px; }
 
   /* ---------- modais ---------- */
   .overlay { position: fixed; inset: 0; z-index: 50; display: none;
@@ -940,6 +945,7 @@ var loginModo = "entrar";    /* "entrar" | "criar" */
 var retornoAposLogin = null;     /* folha pra reabrir depois de entrar */
 var perfilFotoPendente = undefined; /* undefined = sem mexer; null = tirar; texto = foto nova */
 var cadastroFoto = null;     /* foto escolhida na tela de criar conta da família */
+var claimFoto = null;        /* foto escolhida na tela "Quem é você?" (conta já criada) */
 var perfilNomeSujo = false;
 var pessoaFotoAlvoId = null;
 var actionsBuilt = false;
@@ -1260,7 +1266,7 @@ function renderPerfil() {
     var escolhida = selClaim && selClaim.value && dados.pessoas[selClaim.value] && !perfis[selClaim.value] ? selClaim.value : null;
     if (escolhida) {
       nome = perfilEfetivo(dados, perfis, escolhida).nome;
-      foto = perfilEfetivo(dados, perfis, escolhida).foto;
+      foto = claimFoto || perfilEfetivo(dados, perfis, escolhida).foto;
     } else {
       nome = "Quem é você?";
       foto = null;
@@ -1270,6 +1276,11 @@ function renderPerfil() {
     foto = null;
   }
   atualizarCabecalhoPerfil(nome, foto);
+  /* foto grande tocável pra trocar (admin e família vinculada) */
+  var avTopo = $("profileAvatar");
+  var podeTrocarFoto = modo === "admin" || modo === "familia";
+  avTopo.classList.toggle("tappable", podeTrocarFoto);
+  avTopo.title = podeTrocarFoto ? "Toque pra trocar a foto" : "";
   $("profileStatus").innerHTML = textoAcesso();
   var btn = $("btnProfileAccess");
   btn.textContent = usuario ? "Sair da conta" : "🔐 Entrar";
@@ -1282,6 +1293,7 @@ function renderPerfil() {
     profileAdminBuilt = false;
     profileMode = modo;
     perfilFotoPendente = undefined;
+    claimFoto = null;
     perfilNomeSujo = false;
   }
   if (modo === "") return;
@@ -1292,35 +1304,69 @@ function renderPerfil() {
           '<p class="settingsLine">Escolha o seu nome pra cuidar da sua foto e do seu perfil. Quem lança os valores continua sendo só o Loy.</p>' +
           '<label class="fld" for="claimPessoa">Eu sou</label>' +
           '<select id="claimPessoa"></select>' +
+          '<label class="fld">Sua foto (opcional)</label>' +
+          '<div class="signupPhotoRow">' +
+            '<div class="profileAvatar signupAvatar" id="claimAvatar">👤</div>' +
+            '<button type="button" class="goldBtn bigPhotoBtn" id="btnClaimFoto">📷 Escolher minha foto</button>' +
+          '</div>' +
+          '<input id="claimFotoInput" type="file" accept="image/*" hidden>' +
+          '<p class="photoHint">Escolha a foto agora ou depois, no seu perfil. Quem lança os valores continua sendo só o Loy.</p>' +
           '<div class="formErr" id="profileErr"></div>' +
           '<div class="sheetBtns"><button class="btnSave" id="btnClaimPessoa">✓ Sou essa pessoa — criar meu perfil</button></div>' +
         '</section>';
       profileAdminBuilt = true;
       $("btnClaimPessoa").addEventListener("click", function () {
-        reivindicar($("claimPessoa").value);
+        var fotoEscolhida = claimFoto;
+        reivindicar($("claimPessoa").value, fotoEscolhida).then(function (ok) {
+          if (ok) claimFoto = null;
+        });
       });
       $("claimPessoa").addEventListener("change", function () { renderPerfil(); });
+      $("btnClaimFoto").addEventListener("click", function () { $("claimFotoInput").click(); });
+      $("claimFotoInput").addEventListener("change", function (e) {
+        var arq = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!arq) return;
+        reduzirFoto(arq).then(function (url) {
+          if (!url) throw new Error("foto inválida");
+          claimFoto = url;
+          mostrarErro("profileErr", "");
+          renderPerfil();
+          toast("📷 Foto pronta — toque em Sou essa pessoa pra criar seu perfil.");
+        }).catch(function () {
+          mostrarErro("profileErr", "Não consegui usar essa foto. Tente outra imagem.");
+        });
+      });
     }
     preencherPessoasLogin($("claimPessoa"));
-    /* seletor recém-preenchido: cabeçalho acompanha a pessoa escolhida */
+    /* seletor recém-preenchido: cabeçalho e prévia acompanham a pessoa
+       escolhida (e a foto que ela acabou de escolher, se escolheu) */
     var escolhidaAgora = $("claimPessoa").value;
     if (escolhidaAgora && dados.pessoas[escolhidaAgora] && !perfis[escolhidaAgora]) {
       var ef = perfilEfetivo(dados, perfis, escolhidaAgora);
-      atualizarCabecalhoPerfil(ef.nome, ef.foto);
+      atualizarCabecalhoPerfil(ef.nome, claimFoto || ef.foto);
+      var avClaim = $("claimAvatar");
+      if (avClaim) {
+        var fotoPrev = claimFoto || ef.foto;
+        avClaim.innerHTML = fotoPrev
+          ? '<img src="' + esc(fotoPrev) + '" alt="Sua foto">'
+          : esc(ef.nome.trim().charAt(0).toUpperCase() || "👤");
+      }
     }
     return;
   }
   if (!profileAdminBuilt) {
     $("profileAdmin").innerHTML =
       '<section class="settingsSection"><h4>Editar perfil</h4>' +
-        '<label class="fld" for="profileNameInput">Nome</label>' +
-        '<input id="profileNameInput" type="text" maxlength="40" autocomplete="off" placeholder="Seu nome">' +
+        '<label class="fld">Sua foto</label>' +
         '<div class="photoRow">' +
-          '<button class="goldBtn" id="btnProfilePhoto">📷 Escolher foto</button>' +
+          '<button class="goldBtn bigPhotoBtn" id="btnProfilePhoto">📷 Trocar minha foto</button>' +
           '<button class="ghostBtn" id="btnProfilePhotoRemove">Tirar foto</button>' +
         '</div>' +
         '<input id="profilePhotoInput" type="file" accept="image/*" hidden>' +
-        '<p class="photoHint">A foto é reduzida no próprio telefone antes de salvar, pra nuvem ficar leve. Ela aparece no seu cartão, no canto, ao lado do nome.</p>' +
+        '<p class="photoHint">Toque na foto grande lá em cima ou nesse botão pra trocar. Depois toque em Salvar perfil. A foto aparece no seu cartão, ao lado do nome.</p>' +
+        '<label class="fld" for="profileNameInput">Nome</label>' +
+        '<input id="profileNameInput" type="text" maxlength="40" autocomplete="off" placeholder="Seu nome">' +
         '<div class="formErr" id="profileErr"></div>' +
         '<div class="sheetBtns"><button class="btnSave" id="btnSaveProfile">Salvar perfil</button></div>' +
       '</section>';
@@ -1892,6 +1938,10 @@ function ligarEventos() {
   });
   $("btnSettings").addEventListener("click", function () { abrir("settingsOverlay"); });
   $("btnProfile").addEventListener("click", function () { abrir("profileOverlay"); });
+  $("profileAvatar").addEventListener("click", function () {
+    var b = $("btnProfilePhoto");
+    if (b) b.click();
+  });
   $("btnSettingsClose").addEventListener("click", function () { fechar("settingsOverlay"); });
   $("btnProfileClose").addEventListener("click", function () { fechar("profileOverlay"); });
   $("btnSettingsAccess").addEventListener("click", function () { abrirAcesso("settingsOverlay", "entrar"); });
