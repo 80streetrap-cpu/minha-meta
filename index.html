@@ -10,6 +10,7 @@
 <meta name="description" content="Meta de poupança da casa: cada um juntando rumo aos 10 mil no ano.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="fundo-dinheiro.jpg">
+<link rel="preload" as="image" href="topo-minha-meta.jpg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -405,19 +406,16 @@
   /* ---------- v20 reskin igual ao mockup do Loy: navy + ouro serifado ---------- */
   :root { --serif: "Playfair Display", Georgia, "Times New Roman", serif; }
   .wrap { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-  .hero { text-align: left; padding: 8px 2px 0; }
-  .heroTop { display: flex; align-items: center; gap: 12px; }
-  .shield { flex: none; width: 46px; height: 52px; filter: drop-shadow(0 2px 8px rgba(246,201,69,.35)); }
-  .heroTitles { flex: 1; min-width: 0; }
-  .heroTitle { font-family: var(--serif); font-size: clamp(26px, 8.2vw, 38px); font-weight: 600;
-    letter-spacing: 3px; text-indent: 0; color: #e9c979; line-height: 1.05; white-space: nowrap; }
-  .heroSub { margin-top: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: 3.2px;
-    color: #d5dde8; white-space: nowrap; }
-  .bellBtn { flex: none; width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
-    font-size: 21px; color: #e9c979; background: rgba(19,36,57,.7);
-    border: 1.5px solid rgba(233,201,121,.8); position: relative; }
-  .bellBtn::after { content: ""; position: absolute; top: 9px; right: 11px; width: 8px; height: 8px;
-    border-radius: 50%; background: #f6c945; }
+  .hero { text-align: left; padding: 4px 0 0; }
+  /* v21: topo recortado da foto do Loy (escudo + MINHA META + sino) */
+  .heroImgWrap { position: relative; background: #0a1626; border-radius: 14px; overflow: hidden; }
+  .heroImg { display: block; width: 100%; height: auto;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%); }
+  .bellBtn { position: absolute; top: 0; right: 0; width: 14%; height: 100%;
+    background: transparent; border: none; cursor: pointer; padding: 0; }
+  .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; }
   .heroRule, .crown { display: none; }
   .statusPill { margin-top: 10px; }
   .topActions { justify-content: flex-start; }
@@ -528,20 +526,10 @@
 
   <!-- topo: meta grande PESSOAL de quem está logado (v18) -->
   <header class="hero">
-    <div class="heroTop">
-      <svg class="shield" viewBox="0 0 46 52" aria-hidden="true">
-        <path d="M23 2 L42 8 V26 C42 39 34 46 23 50 C12 46 4 39 4 26 V8 Z" fill="none"
-          stroke="#e9c979" stroke-width="2"/>
-        <path d="M23 6 L38 11 V26 C38 36.5 31.5 42.5 23 46 C14.5 42.5 8 36.5 8 26 V11 Z" fill="none"
-          stroke="rgba(233,201,121,.5)" stroke-width="1"/>
-        <text x="23" y="34" text-anchor="middle" font-family="Georgia,serif" font-size="22"
-          fill="#e9c979">M</text>
-      </svg>
-      <div class="heroTitles">
-        <h1 class="heroTitle">MINHA META</h1>
-        <div class="heroSub">PLANEJE. CONQUISTE. REALIZE.</div>
-      </div>
-      <button class="bellBtn" id="btnBell" aria-label="Configurações">🔔</button>
+    <div class="heroImgWrap">
+      <h1 class="srOnly">MINHA META — PLANEJE. CONQUISTE. REALIZE.</h1>
+      <img class="heroImg" src="topo-minha-meta.jpg" alt="" width="897" height="154">
+      <button class="bellBtn" id="btnBell" aria-label="Configurações"></button>
     </div>
     <div><span class="statusPill" id="statusPill">Carregando…</span></div>
     <div class="topActions">
