@@ -363,6 +363,19 @@
   .formOk { display: none; margin-top: 12px; padding: 12px 13px; border-radius: 11px;
     font-size: 14px; font-weight: 700; line-height: 1.5; color: #baffd2;
     background: rgba(14,122,56,.22); border: 1px solid rgba(43,255,126,.55); }
+  /* v23: aviso de lançamento novo pra pessoa (Loy) */
+  .avisoLista { display: flex; flex-direction: column; gap: 10px;
+    max-height: 46vh; overflow-y: auto; margin-top: 4px; }
+  .avisoItem { border-radius: 14px; padding: 13px 15px;
+    background: rgba(255,255,255,.04);
+    border: 1.5px solid rgba(246,201,69,.45); border-left-width: 5px; }
+  .avisoItem.guardado { border-left-color: #2bff7e; }
+  .avisoItem.gasto { border-left-color: #ff6f61; }
+  .avisoItem .avisoTxt { font-size: 17px; font-weight: 900; line-height: 1.35; }
+  .avisoItem.guardado .avisoTxt { color: #baffd2; }
+  .avisoItem.gasto .avisoTxt { color: #ffb199; }
+  .avisoItem .avisoSub { margin-top: 3px; font-size: 13px; font-weight: 700;
+    color: #93a5ba; line-height: 1.45; }
   .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
     transform: translate(-50%, 16px); z-index: 80; max-width: 92vw;
     padding: 12px 20px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
@@ -412,8 +425,11 @@
   .heroImg { display: block; width: 100%; height: auto;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%);
             mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%); }
-  .bellBtn { position: absolute; top: 0; right: 0; width: 14%; height: 100%;
-    background: transparent; border: none; cursor: pointer; padding: 0; }
+  /* v22: engrenagem de configurações sobre o sino do recorte (Loy) */
+  .bellBtn { position: absolute; left: 86.2%; top: 17.4%; width: 10.3%; aspect-ratio: 1;
+    background: #0a1626; border: 1.5px solid #c9a45c; border-radius: 50%;
+    cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .bellBtn svg { width: 56%; height: 56%; fill: #e9c979; display: block; }
   .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; }
   .heroRule, .crown { display: none; }
@@ -529,7 +545,7 @@
     <div class="heroImgWrap">
       <h1 class="srOnly">MINHA META — PLANEJE. CONQUISTE. REALIZE.</h1>
       <img class="heroImg" src="topo-minha-meta.jpg" alt="" width="897" height="154">
-      <button class="bellBtn" id="btnBell" aria-label="Configurações"></button>
+      <button class="bellBtn" id="btnBell" aria-label="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94L14.4 2.81c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
     </div>
     <div><span class="statusPill" id="statusPill">Carregando…</span></div>
     <div class="topActions">
@@ -731,6 +747,18 @@
     <div class="sheetBtns">
       <button class="btnCancel" id="btnConfirmNo">Não</button>
       <button class="btnDanger" id="btnConfirmYes">Sim, apagar</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: aviso de lançamento novo (v23) -->
+<div class="overlay" id="avisoOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="avisoTitulo">
+    <h3 id="avisoTitulo">📩 Novidade pra você</h3>
+    <p class="hint" id="avisoHint"></p>
+    <div class="avisoLista" id="avisoLista"></div>
+    <div class="sheetBtns">
+      <button class="btnSave" id="btnAvisoEntendi">Entendi</button>
     </div>
   </div>
 </div>
@@ -1100,6 +1128,41 @@ function perfilEfetivo(d, perfis, pessoaId) {
     temLogin: !!pf
   };
 }
+/* ---------- aviso de lançamento novo (v23, ditado do Loy) ----------
+   Toda vez que o Loy lança um valor pra uma pessoa, na primeira
+   abertura do app depois disso ela vê "Você recebeu tanto" (ou o
+   gasto, negativo). O controle de "já vi" fica no aparelho dela:
+   guardamos até qual criadoEm ela já viu. Na primeira vez que o
+   recurso roda no aparelho, a base é o lançamento mais novo que já
+   existe — nada antigo aparece; só lançamento futuro avisa. */
+/* Maior criadoEm entre os lançamentos da pessoa (0 se nenhum). */
+function maiorCriadoEmPessoa(d, pessoaId) {
+  var maior = 0;
+  Object.keys(d.lancamentos).forEach(function (id) {
+    var l = d.lancamentos[id];
+    if (l.pessoaId === pessoaId && (l.criadoEm || 0) > maior) maior = l.criadoEm;
+  });
+  return maior;
+}
+/* Lançamentos da pessoa criados DEPOIS do que ela já viu,
+   do mais antigo pro mais novo (ordem de leitura do aviso). */
+function lancamentosNovosPara(d, pessoaId, vistoAte) {
+  var base = typeof vistoAte === "number" ? vistoAte : 0;
+  return Object.keys(d.lancamentos)
+    .filter(function (id) {
+      var l = d.lancamentos[id];
+      return l.pessoaId === pessoaId && (l.criadoEm || 0) > base;
+    })
+    .sort(function (a, b) {
+      return (d.lancamentos[a].criadoEm || 0) - (d.lancamentos[b].criadoEm || 0);
+    })
+    .map(function (id) {
+      var l = d.lancamentos[id];
+      return { id: id, pessoaId: l.pessoaId, tipo: l.tipo, valor: l.valor,
+        categoriaId: l.categoriaId, data: l.data, nota: l.nota,
+        criadoEm: l.criadoEm };
+    });
+}
 /*LOGICA-FIM*/
 
 /* ---------- estado do app ---------- */
@@ -1137,6 +1200,9 @@ var pessoaFotoAlvoId = null;
 var actionsBuilt = false;
 var historicoAberto = false;
 var metaModalAlvo = "padrao"; /* "padrao" | "p-loy" (lápis do topo edita a meta do Loy) */
+var LS_AVISO = "minhaMetaAvisoV1"; /* { pessoaId: criadoEm já visto } neste aparelho */
+var avisoPendente = null;  /* { pessoaId, ate } do aviso aberto na tela */
+var avisoAdiado = {};      /* pessoaId -> ate adiado nesta sessão (fechou sem Entendi) */
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -1414,6 +1480,7 @@ function render() {
   renderFiltros();
   renderHistorico();
   if (ehAdmin) renderGerenciar();
+  verificarAvisoLancamento();
 }
 
 
@@ -1916,6 +1983,76 @@ function mostrarErro(id, msg) {
   var e = $(id);
   e.textContent = msg || "";
   e.style.display = msg ? "block" : "none";
+}
+
+/* ---------- aviso de lançamento novo (v23) ---------- */
+function lerAvisoVisto() {
+  try {
+    var raw = localStorage.getItem(LS_AVISO);
+    var obj = raw ? JSON.parse(raw) : null;
+    return (obj && typeof obj === "object") ? obj : {};
+  } catch (e) { return {}; }
+}
+function gravarAvisoVisto(mapa) {
+  try { localStorage.setItem(LS_AVISO, JSON.stringify(mapa)); } catch (e) { /* sem storage, sem aviso */ }
+}
+/* Chamado a cada render. Só avisa a pessoa da família LOGADA, com
+   dado vindo da nuvem (não do cache): o Loy (admin) lançou, então
+   ele não recebe aviso dos próprios lançamentos; visitante sem
+   login não tem como saber quem é. Se o app já estiver aberto
+   quando o Loy lançar, o aviso aparece na hora também. */
+function verificarAvisoLancamento() {
+  if (!usuario || ehAdmin || !servidorRespondeu || acessoNegado) return;
+  var pid = minhaPessoaId();
+  if (!pid || !dados.pessoas[pid]) return;
+  if ($("avisoOverlay").classList.contains("open")) return;
+  var visto = lerAvisoVisto();
+  if (typeof visto[pid] !== "number") {
+    /* primeira vez neste aparelho: base = lançamento mais novo que
+       já existe; nada antigo pipoca, só o que o Loy lançar daqui
+       pra frente */
+    visto[pid] = maiorCriadoEmPessoa(dados, pid);
+    gravarAvisoVisto(visto);
+    return;
+  }
+  var novos = lancamentosNovosPara(dados, pid, visto[pid]);
+  if (!novos.length) return;
+  var ate = novos[novos.length - 1].criadoEm;
+  if ((avisoAdiado[pid] || 0) >= ate) return; /* fechou sem Entendi: volta na próxima abertura */
+  var nome = perfilEfetivo(dados, perfis, pid).nome;
+  var soGuardado = novos.every(function (l) { return l.tipo === "guardado"; });
+  $("avisoTitulo").textContent = soGuardado ? "🎉 Você recebeu!" : "📩 Novidade pra você";
+  $("avisoHint").textContent = novos.length === 1
+    ? nome + ", o Loy lançou um valor pra você:"
+    : nome + ", o Loy lançou " + novos.length + " valores pra você:";
+  $("avisoLista").innerHTML = novos.map(function (l) {
+    var cat = l.categoriaId && dados.categorias[l.categoriaId]
+      ? dados.categorias[l.categoriaId].nome : null;
+    var txt = l.tipo === "guardado"
+      ? "🎉 Você recebeu " + fmtUS(l.valor) + " guardado"
+      : "🧾 Foi lançado −" + fmtUS(l.valor) + " de gasto";
+    var sub = (l.tipo === "gasto" ? (cat || "Gasto") : "Guardado na sua meta") +
+      " · " + fmtData(l.data) + (l.nota ? " · " + l.nota : "");
+    return '<div class="avisoItem ' + l.tipo + '">' +
+      '<div class="avisoTxt">' + esc(txt) + '</div>' +
+      '<div class="avisoSub">' + esc(sub) + '</div></div>';
+  }).join("");
+  avisoPendente = { pessoaId: pid, ate: ate };
+  abrir("avisoOverlay");
+}
+function fecharAvisoLancamento(entendeu) {
+  fechar("avisoOverlay");
+  if (!avisoPendente) return;
+  if (entendeu) {
+    var visto = lerAvisoVisto();
+    var atual = typeof visto[avisoPendente.pessoaId] === "number"
+      ? visto[avisoPendente.pessoaId] : 0;
+    visto[avisoPendente.pessoaId] = Math.max(atual, avisoPendente.ate);
+    gravarAvisoVisto(visto);
+  } else {
+    avisoAdiado[avisoPendente.pessoaId] = avisoPendente.ate;
+  }
+  avisoPendente = null;
 }
 
 /* ---------- lançamento: abrir / salvar ---------- */
@@ -2462,6 +2599,10 @@ function ligarEventos() {
     }
     var rp = t.closest ? t.closest("[data-remover-pessoa]") : null;
     if (rp) removerPessoa(rp.getAttribute("data-remover-pessoa"));
+  });
+  $("btnAvisoEntendi").addEventListener("click", function () { fecharAvisoLancamento(true); });
+  $("avisoOverlay").addEventListener("click", function (e) {
+    if (e.target === $("avisoOverlay")) fecharAvisoLancamento(false);
   });
   ["settingsOverlay", "profileOverlay", "entryOverlay", "metaOverlay", "loginOverlay", "confirmOverlay"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === $(id)) fechar(id); });
