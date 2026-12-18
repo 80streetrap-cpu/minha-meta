@@ -2,7 +2,7 @@
    Network-first pros arquivos do próprio app (pega sempre a versão
    mais nova; cache só offline). Os dados da meta vivem na nuvem
    (Firebase) e NÃO passam por aqui. */
-var CACHE_NAME = 'minha-meta-v18';
+var CACHE_NAME = 'minha-meta-v19';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ var CORE_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './fundo-dinheiro.jpg'
 ];
 
 self.addEventListener('install', function (event) {
