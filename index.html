@@ -549,7 +549,6 @@
     </div>
     <div><span class="statusPill" id="statusPill">Carregando…</span></div>
     <div class="topActions">
-      <button class="topBtn" id="btnSettings">⚙️ Configurações</button>
       <button class="topBtn" id="btnProfile">👤 Meu Perfil</button>
     </div>
 
@@ -2502,7 +2501,6 @@ function ligarEventos() {
     $("btnToggleHistory").textContent = historicoAberto ? "Ocultar" : "Mostrar";
     $("btnToggleHistory").setAttribute("aria-expanded", historicoAberto ? "true" : "false");
   });
-  $("btnSettings").addEventListener("click", function () { abrir("settingsOverlay"); });
   $("btnBell").addEventListener("click", function () { abrir("settingsOverlay"); });
   $("btnConvidar").addEventListener("click", function () {
     if (ehAdmin) abrir("settingsOverlay");
