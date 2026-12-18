@@ -214,6 +214,12 @@
   .removeBtn { border-radius: 999px; padding: 6px 13px; cursor: pointer; flex: none;
     font-size: 12.5px; font-weight: 700; color: #ff8a7a;
     background: rgba(229,16,31,.1); border: 1.5px solid rgba(255,120,90,.5); }
+  .manageMetaRow { display: flex; align-items: center; gap: 10px; margin: 2px 0 4px 44px; }
+  .manageMetaRow label { flex: none; font-size: 13px; font-weight: 800; color: #d8c98f;
+    letter-spacing: .4px; }
+  .manageMetaRow input { flex: 1; min-width: 0; padding: 11px 13px; font-size: 16px;
+    font-weight: 800; color: #ffe9a8; }
+  .manageMetaRow input::placeholder { color: #8f8875; font-weight: 600; }
   .manageLbl { margin: 16px 0 2px; font-size: 11.5px; font-weight: 800; letter-spacing: 2px;
     text-transform: uppercase; color: #b9b2a0; }
   .manageLbl:first-of-type { margin-top: 2px; }
@@ -371,7 +377,7 @@
     <div class="metaBigRow">
       <span class="metaCur">US$</span>
       <span class="metaBig" id="metaBig">10.000</span>
-      <button class="metaEdit" id="btnEditMeta" hidden title="Editar a meta" aria-label="Editar a meta">✎</button>
+      <button class="metaEdit" id="btnEditMeta" hidden title="Editar a meta padrão" aria-label="Editar a meta padrão">✎</button>
     </div>
     <div><span class="statusPill" id="statusPill">Carregando…</span></div>
     <div class="topActions">
@@ -484,9 +490,9 @@
 <!-- modal: meta -->
 <div class="overlay" id="metaOverlay">
   <div class="sheet" role="dialog" aria-modal="true">
-    <h3>Qual é a meta?</h3>
-    <p class="hint">É o valor que cada pessoa quer juntar no ano. Ele aparece bem grande na tela inicial e as barrinhas se ajustam sozinhas.</p>
-    <label class="fld" for="metaValue">Meta por pessoa (US$)</label>
+    <h3>Qual é a meta padrão?</h3>
+    <p class="hint">É o valor que vale pra quem não tem meta própria (a meta de cada um fica em Configurações › Gerenciar). Ele aparece bem grande na tela inicial.</p>
+    <label class="fld" for="metaValue">Meta padrão (US$)</label>
     <input id="metaValue" type="text" inputmode="decimal" placeholder="10000" autocomplete="off">
     <div class="formErr" id="metaErr"></div>
     <div class="sheetBtns">
@@ -589,7 +595,9 @@ function normalizarDados(raw) {
         nome: String(p.nome),
         ativo: p.ativo !== false,
         ordem: typeof p.ordem === "number" ? p.ordem : 99,
-        foto: fotoValida(p.foto)
+        foto: fotoValida(p.foto),
+        /* meta própria (v11): só vale número > 0; sem ela, vale a meta padrão */
+        meta: (typeof p.meta === "number" && p.meta > 0) ? p.meta : null
       };
     });
     if (!Object.keys(d.pessoas).length) d.pessoas = dadosPadrao().pessoas;
@@ -629,6 +637,15 @@ function normalizarDados(raw) {
   return d;
 }
 
+/* Meta que vale pra pessoa: a própria (v11), se tiver; senão a
+   meta padrão da casa (dados.meta). Dado antigo, sem meta própria,
+   continua valendo exatamente como antes. */
+function metaPessoa(d, pessoaId) {
+  var p = d.pessoas[pessoaId];
+  if (p && typeof p.meta === "number" && p.meta > 0) return p.meta;
+  return d.meta > 0 ? d.meta : META_PADRAO;
+}
+
 function pessoasAtivas(d) {
   return Object.keys(d.pessoas)
     .filter(function (id) { return d.pessoas[id].ativo; })
@@ -637,7 +654,11 @@ function pessoasAtivas(d) {
       if (pa.ordem !== pb.ordem) return pa.ordem - pb.ordem;
       return pa.nome.localeCompare(pb.nome, "pt-BR");
     })
-    .map(function (id) { return { id: id, nome: d.pessoas[id].nome, foto: d.pessoas[id].foto || null }; });
+    .map(function (id) { return { id: id, nome: d.pessoas[id].nome,
+      foto: d.pessoas[id].foto || null,
+      meta: metaPessoa(d, id),
+      metaPropria: (typeof d.pessoas[id].meta === "number" && d.pessoas[id].meta > 0)
+        ? d.pessoas[id].meta : null }; });
 }
 
 function categoriaCasaId(d) {
@@ -658,9 +679,10 @@ function resumoPessoa(d, pessoaId, mesAtual) {
     if (l.tipo === "guardado") guardado += l.valor;
     else if (casaId && l.categoriaId === casaId && l.data.slice(0, 7) === mesAtual) casaMes += l.valor;
   });
-  var meta = d.meta > 0 ? d.meta : META_PADRAO;
+  var meta = metaPessoa(d, pessoaId);
   var pct = guardado / meta * 100;
   return {
+    meta: meta,
     guardado: guardado,
     casaMes: casaMes,
     pct: pct,
@@ -1020,7 +1042,14 @@ function renderGerenciar() {
         (foto ? "Trocar foto" : "📷 Foto") + '</button>' +
       (foto ? '<button class="removeBtn" data-tirar-foto-pessoa="' + esc(p.id) +
         '" title="Tirar a foto" aria-label="Tirar a foto de ' + esc(p.nome) + '">✕</button>' : "") +
-      '<button class="removeBtn" data-remover-pessoa="' + esc(p.id) + '">Remover</button></div>';
+      '<button class="removeBtn" data-remover-pessoa="' + esc(p.id) + '">Remover</button></div>' +
+      /* meta individual (v11): vazio = vale a meta padrão (mostrada no fundo do campo) */
+      '<div class="manageMetaRow"><label for="metaPessoa-' + esc(p.id) + '">🎯 Meta (US$)</label>' +
+      '<input id="metaPessoa-' + esc(p.id) + '" data-meta-pessoa="' + esc(p.id) +
+        '" type="text" inputmode="decimal" autocomplete="off" placeholder="' +
+        esc(fmtMeta(dados.meta)) + ' (padrão)" value="' +
+        (p.metaPropria ? esc(String(p.metaPropria).replace(".", ",")) : "") +
+        '" aria-label="Meta de ' + esc(p.nome) + ' em dólares"></div>';
   }).join("") || '<div class="empty">Nenhuma pessoa ativa.</div>';
   $("manageCats").innerHTML = Object.keys(dados.categorias).map(function (id) {
     return '<span class="chip">' + esc(dados.categorias[id].nome) + '</span>';
@@ -1073,9 +1102,9 @@ function renderConfiguracoes() {
   }
   if (!settingsAdminBuilt) {
     $("settingsAdmin").innerHTML =
-      '<section class="settingsSection"><h4>Meta</h4>' +
-        '<p class="settingsLine">Meta atual: <b id="settingsMetaValue"></b> por pessoa</p>' +
-        '<button class="settingsBtn" id="btnSettingsEditMeta">✎ Editar a meta</button></section>' +
+      '<section class="settingsSection"><h4>Meta padrão</h4>' +
+        '<p class="settingsLine">Meta padrão: <b id="settingsMetaValue"></b> — vale pra quem não tem meta própria. A meta de cada um fica aqui embaixo, no Gerenciar.</p>' +
+        '<button class="settingsBtn" id="btnSettingsEditMeta">✎ Editar a meta padrão</button></section>' +
       '<section class="settingsSection"><h4>Gerenciar</h4>' +
         '<p class="manageLbl">Pessoas</p>' +
         '<div class="manageList" id="managePeople"></div>' +
@@ -1089,7 +1118,7 @@ function renderConfiguracoes() {
       '</section>' +
       '<section class="settingsSection"><h4>Zerar</h4>' +
         '<p class="settingsLine">Apaga todos os lançamentos (guardado e gasto) de todo mundo. ' +
-        'As pessoas, as fotos, as categorias e a meta ficam.</p>' +
+        'As pessoas, as fotos, as categorias e as metas ficam.</p>' +
         '<button class="settingsBtn danger" id="btnZerarDados">🧹 Zerar todos os dados</button></section>';
     settingsAdminBuilt = true;
     $("btnSettingsEditMeta").addEventListener("click", function () {
@@ -1101,7 +1130,7 @@ function renderConfiguracoes() {
       confirmar("Zerar todos os dados?",
         "Isso apaga " + n + (n === 1 ? " lançamento" : " lançamentos") +
         " (guardado e gasto) de todo mundo: todo mundo volta pra 0% e as contas do mês pra US$ 0. " +
-        "As pessoas, as fotos, as categorias e a meta de " + fmtUS(dados.meta) + " ficam. Não tem como desfazer.",
+        "As pessoas, as fotos, as categorias e as metas (a padrão de " + fmtUS(dados.meta) + " e a de cada um) ficam. Não tem como desfazer.",
         "Sim, zerar tudo",
         function () {
           dados.lancamentos = {};
@@ -1462,7 +1491,7 @@ function adicionarPessoa() {
     var maiorOrdem = Object.keys(dados.pessoas).reduce(function (m, id) {
       return Math.max(m, dados.pessoas[id].ordem || 0);
     }, 0);
-    dados.pessoas[novoId("p")] = { nome: nome, ativo: true, ordem: maiorOrdem + 1, foto: null };
+    dados.pessoas[novoId("p")] = { nome: nome, ativo: true, ordem: maiorOrdem + 1, foto: null, meta: null };
   }
   $("newPersonName").value = "";
   salvar("👤 " + nome + " entrou na meta!");
@@ -1490,13 +1519,37 @@ function adicionarCategoria() {
   $("newCatName").value = "";
   salvar("🏷️ Categoria “" + nome + "” criada.");
 }
+/* Meta individual (v11): campo vazio volta pra meta padrão;
+   valor precisa ser maior que zero. Salva ao sair do campo. */
+function salvarMetaPessoa(id, texto) {
+  if (!ehAdmin || !dados.pessoas[id]) return;
+  var nome = dados.pessoas[id].nome;
+  var atual = (typeof dados.pessoas[id].meta === "number" && dados.pessoas[id].meta > 0)
+    ? dados.pessoas[id].meta : null;
+  if (!String(texto == null ? "" : texto).trim()) {
+    if (atual === null) return;
+    dados.pessoas[id].meta = null;
+    salvar("🎯 " + nome + " voltou pra meta padrão (" + fmtUS(dados.meta) + ").");
+    return;
+  }
+  var v = parseValor(texto);
+  if (!(v > 0)) {
+    toast("⚠️ Meta de " + nome + ": digite um valor maior que zero. Ex.: 5000");
+    renderGerenciar(); /* volta o campo pro valor que estava valendo */
+    return;
+  }
+  v = Math.round(v * 100) / 100;
+  if (v === atual) return;
+  dados.pessoas[id].meta = v;
+  salvar("🎯 Meta de " + nome + ": " + fmtUS(v) + "!");
+}
 function salvarMeta() {
   if (!ehAdmin) return;
   var v = parseValor($("metaValue").value);
   if (!(v > 0)) return mostrarErro("metaErr", "Digite um valor maior que zero. Ex.: 10000");
   dados.meta = Math.round(v * 100) / 100;
   fechar("metaOverlay");
-  salvar("🎯 Meta atualizada: " + fmtUS(dados.meta) + " por pessoa!");
+  salvar("🎯 Meta padrão atualizada: " + fmtUS(dados.meta) + " (quem tem meta própria não muda).");
 }
 
 /* ---------- login / logout ---------- */
@@ -1578,6 +1631,15 @@ function ligarEventos() {
     fechar("confirmOverlay");
     var cb = confirmCb; confirmCb = null;
     if (cb) cb();
+  });
+  /* meta individual: salva ao sair do campo (change) ou no Enter */
+  document.addEventListener("change", function (e) {
+    var inp = e.target && e.target.closest ? e.target.closest("[data-meta-pessoa]") : null;
+    if (inp) salvarMetaPessoa(inp.getAttribute("data-meta-pessoa"), inp.value);
+  });
+  document.addEventListener("keydown", function (e) {
+    var inp = e.target && e.target.closest ? e.target.closest("[data-meta-pessoa]") : null;
+    if (inp && e.key === "Enter") inp.blur();
   });
   document.addEventListener("click", function (e) {
     var t = e.target;
