@@ -239,6 +239,12 @@
     border: 1.5px solid rgba(246,201,69,.7);
     box-shadow: inset 0 1px 0 rgba(255,244,205,.4), inset 0 -8px 14px rgba(0,0,0,.35); }
   .settingsBtn.danger { color: #ffb199; border-color: rgba(255,120,90,.55); }
+  .accessBtns { display: flex; flex-direction: column; gap: 10px; }
+  .claimLine { display: flex; align-items: center; gap: 10px; margin: 0 0 8px 44px;
+    font-size: 13px; font-weight: 700; color: #b9b2a0; }
+  .claimLine .ok { color: #2bff7e; }
+  .linkBtn { display: block; margin: 14px auto 0; background: none; border: none;
+    color: #f6c945; font-size: 14.5px; font-weight: 700; cursor: pointer; padding: 8px; }
   .profileTop { display: flex; align-items: center; gap: 15px; margin: 4px 0 6px; }
   .profileAvatar { width: 76px; height: 76px; border-radius: 50%; flex: none; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
@@ -414,12 +420,12 @@
 <div class="overlay" id="settingsOverlay">
   <div class="sheet" role="dialog" aria-modal="true">
     <h3>⚙️ Configurações</h3>
-    <p class="hint">Tudo que é de mexer fica aqui dentro. Quem não entra como Loy só vê.</p>
+    <p class="hint">Só o Loy lança, edita e apaga. A família entra com a própria conta pra cuidar da foto e do nome.</p>
     <section class="settingsSection">
-      <h4>Acesso do Loy</h4>
+      <h4>Acesso</h4>
       <p class="settingsLine" id="settingsAccessStatus"></p>
       <p class="settingsLine cloudLine">☁️ Os dados ficam salvos na nuvem, não no aparelho: trocou de telefone, é só entrar de novo que volta tudo.</p>
-      <button class="settingsBtn" id="btnSettingsAccess">🔐 Entrar como Loy</button>
+      <div class="accessBtns"><button class="settingsBtn" id="btnSettingsAccess">🔐 Entrar</button><button class="settingsBtn" id="btnSettingsSignup">✨ Criar conta da família</button></div>
     </section>
     <div id="settingsAdmin"></div>
     <div class="sheetBtns">
@@ -440,7 +446,7 @@
       </div>
     </div>
     <div id="profileAdmin"></div>
-    <button class="settingsBtn" id="btnProfileAccess">🔐 Entrar como Loy</button>
+    <div class="accessBtns"><button class="settingsBtn" id="btnProfileAccess">🔐 Entrar</button><button class="settingsBtn" id="btnProfileSignup">✨ Criar conta da família</button></div>
     <div class="sheetBtns">
       <button class="btnCancel" id="btnProfileClose">Fechar</button>
     </div>
@@ -505,14 +511,19 @@
 <!-- modal: login -->
 <div class="overlay" id="loginOverlay">
   <div class="sheet" role="dialog" aria-modal="true">
-    <h3>Acesso do Loy 🔐</h3>
-    <p class="hint">Entre com o seu e-mail e senha pra poder lançar, editar e apagar. Quem não entra só vê — não mexe em nada.</p>
+    <h3 id="loginTitle">Entrar 🔐</h3>
+    <p class="hint" id="loginHint">Entre com o seu e-mail e senha. O Loy entra pra lançar; a família entra pra cuidar da própria foto e do nome.</p>
+    <div id="loginPessoaWrap" hidden>
+      <label class="fld" for="loginPessoa">Quem é você?</label>
+      <select id="loginPessoa"></select>
+    </div>
     <p class="hint" style="color:#d8c98f">☁️ Os dados ficam salvos na nuvem, não no aparelho: trocou de telefone, é só entrar de novo que volta tudo.</p>
     <label class="fld" for="loginEmail">E-mail</label>
     <input id="loginEmail" type="email" autocomplete="username" placeholder="seu e-mail">
     <label class="fld" for="loginPass">Senha</label>
     <input id="loginPass" type="password" autocomplete="current-password" placeholder="sua senha">
     <div class="formErr" id="loginErr"></div>
+    <button class="linkBtn" id="btnEsqueciSenha">Esqueci minha senha</button>
     <div class="sheetBtns">
       <button class="btnCancel" id="btnLoginCancel">Voltar</button>
       <button class="btnSave" id="btnLoginGo">Entrar</button>
@@ -543,6 +554,7 @@
 /* ============================================================
    MINHA META — meta de poupança da casa (Loy, Lúcia, Caio)
    Todo mundo vê; só o Loy (login) lança, edita e apaga.
+   Família tem conta própria só pra foto/nome (nó perfis).
    Dados na nuvem (Firebase RTDB /minhaMeta/dados) — não ficam
    presos no aparelho: trocou de telefone, entra e volta tudo.
    ============================================================ */
@@ -850,6 +862,44 @@ function hojeISO(agora) {
   var dia = String(d.getDate()).padStart(2, "0");
   return d.getFullYear() + "-" + m + "-" + dia;
 }
+/* ---------- perfis da família (v12) ----------
+   Cada pessoa da família pode ter conta própria (e-mail+senha) só
+   pra cuidar da foto e do nome. O vínculo fica em
+   /minhaMeta/perfis/{pessoaId} = { uid, nome, foto } — nó separado
+   dos dados da meta, que continuam sendo escritos só pelo Loy.
+   Nome/foto do perfil valem por cima dos que o Loy cadastrou. */
+function normalizarPerfis(raw) {
+  var saida = {};
+  if (!raw || typeof raw !== "object") return saida;
+  Object.keys(raw).forEach(function (id) {
+    var p = raw[id] || {};
+    if (!p.uid || typeof p.uid !== "string") return;
+    saida[id] = {
+      uid: p.uid,
+      nome: p.nome ? String(p.nome).trim().slice(0, 40) : null,
+      foto: fotoValida(p.foto)
+    };
+  });
+  return saida;
+}
+function pessoaDoUid(perfis, uid) {
+  if (!uid) return null;
+  var ids = Object.keys(perfis || {});
+  for (var i = 0; i < ids.length; i++) if (perfis[ids[i]].uid === uid) return ids[i];
+  return null;
+}
+/* Nome e foto que aparecem na tela pra pessoa (perfil da família
+   por cima; foto do Loy também pode vir do perfil dele). */
+function perfilEfetivo(d, perfis, pessoaId) {
+  var base = d.pessoas[pessoaId] || {};
+  var pf = (perfis || {})[pessoaId] || null;
+  var fotoBase = base.foto || (pessoaId === "p-loy" ? d.perfil.foto : null);
+  return {
+    nome: (pf && pf.nome) || base.nome || "?",
+    foto: pf ? pf.foto : fotoBase,
+    temLogin: !!pf
+  };
+}
 /*LOGICA-FIM*/
 
 /* ---------- estado do app ---------- */
@@ -872,6 +922,11 @@ var acessoNegado = false;        /* regras ainda não liberaram leitura */
 var seedTentado = false;
 var settingsAdminBuilt = false;  /* controles de gerenciar só existem no DOM do admin */
 var profileAdminBuilt = false;
+var profileMode = "";        /* "", "admin", "familia", "semVinculo" */
+var perfis = {};             /* /minhaMeta/perfis — vínculo conta<->pessoa */
+var perfisRef = null;
+var perfisNegado = false;    /* regras novas ainda não aplicadas */
+var loginModo = "entrar";    /* "entrar" | "criar" */
 var retornoAposLogin = null;     /* folha pra reabrir depois de entrar */
 var perfilFotoPendente = undefined; /* undefined = sem mexer; null = tirar; texto = foto nova */
 var perfilNomeSujo = false;
@@ -931,15 +986,15 @@ function renderPessoas() {
   var mes = mesAtual();
   var html = pessoasAtivas(dados).map(function (p) {
     var r = resumoPessoa(dados, p.id, mes);
-    var inicial = esc((p.nome || "?").trim().charAt(0).toUpperCase());
-    var foto = p.foto || ((p.id === "p-loy" ||
-      p.nome.trim().toLowerCase() === String(dados.perfil.nome || "").trim().toLowerCase())
-      ? dados.perfil.foto : null);
+    var ef = perfilEfetivo(dados, perfis, p.id);
+    var nome = ef.nome;
+    var inicial = esc((nome || "?").trim().charAt(0).toUpperCase());
+    var foto = ef.foto;
     var avatar = foto
-      ? '<div class="avatar"><img src="' + foto + '" alt="Foto de ' + esc(p.nome) + '"></div>'
+      ? '<div class="avatar"><img src="' + foto + '" alt="Foto de ' + esc(nome) + '"></div>'
       : '<div class="avatar">' + inicial + '</div>';
     var rodape = r.bateu
-      ? '<span class="metaBatida">🎉 Meta batida! Parabéns, ' + esc(p.nome) + '!</span>'
+      ? '<span class="metaBatida">🎉 Meta batida! Parabéns, ' + esc(nome) + '!</span>'
       : '';
     var semana = metaSemanaPessoa(dados, p.id);
     var linhaSemana = semana.bateu ? '' :
@@ -948,10 +1003,10 @@ function renderPessoas() {
     return '<article class="person">' +
       '<div class="personTop">' +
         avatar +
-        '<div class="personName">' + esc(p.nome) + '</div>' +
+        '<div class="personName">' + esc(nome) + '</div>' +
       '</div>' +
       '<div class="barRow"><div class="barTrack" role="progressbar" aria-label="Meta de ' +
-        esc(p.nome) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+        esc(nome) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
         Math.round(r.pctBarra) + '">' +
         '<div class="barFill" data-w="' + r.pctBarra.toFixed(1) + '"></div></div>' +
         '<div class="barPct">' + fmtPct(r.pct) + '</div></div>' +
@@ -978,7 +1033,7 @@ function renderFiltros() {
     '" data-filtro="todas">Todos</button>';
   pessoas.forEach(function (p) {
     html += '<button class="chip' + (filtro === p.id ? " sel" : "") +
-      '" data-filtro="' + esc(p.id) + '">' + esc(p.nome) + '</button>';
+      '" data-filtro="' + esc(p.id) + '">' + esc(perfilEfetivo(dados, perfis, p.id).nome) + '</button>';
   });
   $("filterChips").innerHTML = html;
 }
@@ -993,7 +1048,7 @@ function renderHistorico() {
   }
   $("history").innerHTML = lista.map(function (l) {
     var pessoa = dados.pessoas[l.pessoaId];
-    var nome = pessoa ? pessoa.nome : "?";
+    var nome = pessoa ? perfilEfetivo(dados, perfis, l.pessoaId).nome : "?";
     var cat = l.categoriaId && dados.categorias[l.categoriaId]
       ? dados.categorias[l.categoriaId].nome : "";
     var titulo = l.tipo === "guardado" ? nome + " guardou" : nome + " · " + (cat || "Gasto");
@@ -1033,17 +1088,23 @@ function renderRelatorios() {
 function renderGerenciar() {
   if (!settingsAdminBuilt) return;
   $("managePeople").innerHTML = pessoasAtivas(dados).map(function (p) {
-    var foto = p.foto || (p.id === "p-loy" ? dados.perfil.foto : null);
+    var ef = perfilEfetivo(dados, perfis, p.id);
+    var foto = ef.foto;
     var mini = foto
       ? '<span class="manageAvatar"><img src="' + foto + '" alt=""></span>'
       : '<span class="manageAvatar">' + esc((p.nome || "?").trim().charAt(0).toUpperCase()) + '</span>';
-    return '<div class="manageItem">' + mini + '<span class="grow">' + esc(p.nome) + '</span>' +
+    return '<div class="manageItem">' + mini + '<span class="grow">' + esc(ef.nome) + '</span>' +
       '<button class="photoBtn" data-foto-pessoa="' + esc(p.id) + '">' +
         (foto ? "Trocar foto" : "📷 Foto") + '</button>' +
       (foto ? '<button class="removeBtn" data-tirar-foto-pessoa="' + esc(p.id) +
         '" title="Tirar a foto" aria-label="Tirar a foto de ' + esc(p.nome) + '">✕</button>' : "") +
       '<button class="removeBtn" data-remover-pessoa="' + esc(p.id) + '">Remover</button></div>' +
       /* meta individual (v11): vazio = vale a meta padrão (mostrada no fundo do campo) */
+      (p.id === "p-loy" ? "" :
+        '<div class="claimLine">' + (ef.temLogin
+          ? '<span class="ok">🔐 Login ativo</span>' +
+            '<button class="removeBtn" data-liberar-login="' + esc(p.id) + '">Liberar login</button>'
+          : '<span>Sem login ainda</span>') + '</div>') +
       '<div class="manageMetaRow"><label for="metaPessoa-' + esc(p.id) + '">🎯 Meta (US$)</label>' +
       '<input id="metaPessoa-' + esc(p.id) + '" data-meta-pessoa="' + esc(p.id) +
         '" type="text" inputmode="decimal" autocomplete="off" placeholder="' +
@@ -1072,9 +1133,16 @@ function render() {
 
 
 /* ---------- configurações / meu perfil ---------- */
+function minhaPessoaId() {
+  return usuario && !ehAdmin ? pessoaDoUid(perfis, usuario.uid) : null;
+}
 function textoAcesso() {
   if (ehAdmin) return "Conectado como <b>" + esc(usuario.email || "") + "</b> — você pode lançar, editar e apagar.";
-  if (usuario) return "Conectado como <b>" + esc(usuario.email || "") + "</b> — somente leitura. Quem mexe é só o Loy.";
+  if (usuario) {
+    var pid = minhaPessoaId();
+    if (pid) return "Conectado como <b>" + esc(usuario.email || "") + "</b> — você cuida da sua foto e do seu nome. Quem lança é só o Loy.";
+    return "Conectado como <b>" + esc(usuario.email || "") + "</b> — falta dizer quem você é, no Meu Perfil.";
+  }
   return "Não conectado — somente leitura. Quem lança e edita é só o Loy.";
 }
 function renderActions() {
@@ -1093,8 +1161,9 @@ function renderActions() {
 function renderConfiguracoes() {
   $("settingsAccessStatus").innerHTML = textoAcesso();
   var btn = $("btnSettingsAccess");
-  btn.textContent = usuario ? "Sair da conta" : "🔐 Entrar como Loy";
+  btn.textContent = usuario ? "Sair da conta" : "🔐 Entrar";
   btn.className = "settingsBtn" + (usuario ? " danger" : "");
+  $("btnSettingsSignup").hidden = !!usuario;
   if (!ehAdmin) {
     /* visitante/outra conta: nenhum controle de gerenciar no DOM */
     if (settingsAdminBuilt) { $("settingsAdmin").innerHTML = ""; settingsAdminBuilt = false; }
@@ -1153,28 +1222,63 @@ function renderConfiguracoes() {
 function fotoPerfilAtual() {
   return perfilFotoPendente !== undefined ? perfilFotoPendente : dados.perfil.foto;
 }
+function fotoFamiliaAtual(pid) {
+  if (perfilFotoPendente !== undefined) return perfilFotoPendente;
+  return perfilEfetivo(dados, perfis, pid).foto;
+}
 function renderPerfil() {
-  var nome = dados.perfil.nome || "Loy";
-  var foto = fotoPerfilAtual();
+  var pid = minhaPessoaId();
+  var modo = ehAdmin ? "admin" : (usuario ? (pid ? "familia" : "semVinculo") : "");
+  var nome, foto;
+  if (modo === "familia") {
+    nome = perfilEfetivo(dados, perfis, pid).nome;
+    foto = fotoFamiliaAtual(pid);
+  } else {
+    nome = dados.perfil.nome || "Loy";
+    foto = fotoPerfilAtual();
+  }
   $("profileAvatar").innerHTML = foto
     ? '<img src="' + esc(foto) + '" alt="Foto de ' + esc(nome) + '">'
     : esc(nome.trim().charAt(0).toUpperCase() || "L");
   $("profileName").textContent = nome;
   $("profileStatus").innerHTML = textoAcesso();
   var btn = $("btnProfileAccess");
-  btn.textContent = usuario ? "Sair da conta" : "🔐 Entrar como Loy";
+  btn.textContent = usuario ? "Sair da conta" : "🔐 Entrar";
   btn.className = "settingsBtn" + (usuario ? " danger" : "");
-  if (!ehAdmin) {
-    if (profileAdminBuilt) { $("profileAdmin").innerHTML = ""; profileAdminBuilt = false; }
+  $("btnProfileSignup").hidden = !!usuario;
+  if (modo !== profileMode) {
+    /* trocou de papel: desmonta o editor anterior (nada de controle
+       de um papel sobrando na tela do outro) */
+    $("profileAdmin").innerHTML = "";
+    profileAdminBuilt = false;
+    profileMode = modo;
     perfilFotoPendente = undefined;
     perfilNomeSujo = false;
+  }
+  if (modo === "") return;
+  if (modo === "semVinculo") {
+    if (!profileAdminBuilt) {
+      $("profileAdmin").innerHTML =
+        '<section class="settingsSection"><h4>Quem é você?</h4>' +
+          '<p class="settingsLine">Escolha o seu nome pra cuidar da sua foto e do seu perfil. Quem lança os valores continua sendo só o Loy.</p>' +
+          '<label class="fld" for="claimPessoa">Eu sou</label>' +
+          '<select id="claimPessoa"></select>' +
+          '<div class="formErr" id="profileErr"></div>' +
+          '<div class="sheetBtns"><button class="btnSave" id="btnClaimPessoa">Sou essa pessoa</button></div>' +
+        '</section>';
+      profileAdminBuilt = true;
+      $("btnClaimPessoa").addEventListener("click", function () {
+        reivindicar($("claimPessoa").value);
+      });
+    }
+    preencherPessoasLogin($("claimPessoa"));
     return;
   }
   if (!profileAdminBuilt) {
     $("profileAdmin").innerHTML =
       '<section class="settingsSection"><h4>Editar perfil</h4>' +
         '<label class="fld" for="profileNameInput">Nome</label>' +
-        '<input id="profileNameInput" type="text" maxlength="40" autocomplete="off" placeholder="Loy">' +
+        '<input id="profileNameInput" type="text" maxlength="40" autocomplete="off" placeholder="Seu nome">' +
         '<div class="photoRow">' +
           '<button class="goldBtn" id="btnProfilePhoto">📷 Escolher foto</button>' +
           '<button class="ghostBtn" id="btnProfilePhotoRemove">Tirar foto</button>' +
@@ -1205,7 +1309,26 @@ function sincronizarFotoLoy(foto) {
   if (dados.pessoas["p-loy"]) dados.pessoas["p-loy"].foto = foto;
 }
 function salvarPerfil() {
-  if (!ehAdmin || !profileAdminBuilt) return;
+  if (!profileAdminBuilt) return;
+  var pid = minhaPessoaId();
+  if (!ehAdmin && pid) {
+    /* família: salva SÓ o próprio perfil (nome/foto) no nó perfis */
+    var nomeF = $("profileNameInput").value.trim().slice(0, 40);
+    if (!nomeF) return mostrarErro("profileErr", "Escreva o nome que vai aparecer no perfil.");
+    mostrarErro("profileErr", "");
+    var fotoF = fotoFamiliaAtual(pid);
+    if (!perfisRef) return mostrarErro("profileErr", "Sem conexão agora. Tente de novo em instantes.");
+    perfisRef.child(pid).update({ nome: nomeF, foto: fotoF }).then(function () {
+      perfilFotoPendente = undefined;
+      perfilNomeSujo = false;
+      toast("👤 Perfil salvo!");
+      render();
+    }).catch(function () {
+      mostrarErro("profileErr", "Não consegui salvar agora. Confira a conexão e tente de novo.");
+    });
+    return;
+  }
+  if (!ehAdmin) return;
   var nome = $("profileNameInput").value.trim().slice(0, 40);
   if (!nome) return mostrarErro("profileErr", "Escreva o nome que vai aparecer no perfil.");
   mostrarErro("profileErr", "");
@@ -1261,6 +1384,7 @@ function processarFotoPessoa(pessoaId, arquivo) {
     if (!url) throw new Error("foto inválida");
     dados.pessoas[pessoaId].foto = url;
     if (pessoaId === "p-loy") dados.perfil.foto = url;
+    if (perfis[pessoaId] && perfisRef) perfisRef.child(pessoaId).update({ foto: url });
     salvar("📷 Foto de " + dados.pessoas[pessoaId].nome + " salva!");
   }).catch(function () {
     toast("⚠️ Não consegui usar essa foto. Tente outra imagem.");
@@ -1270,18 +1394,68 @@ function tirarFotoPessoa(pessoaId) {
   if (!ehAdmin || !dados.pessoas[pessoaId]) return;
   dados.pessoas[pessoaId].foto = null;
   if (pessoaId === "p-loy") dados.perfil.foto = null;
+  if (perfis[pessoaId] && perfisRef) perfisRef.child(pessoaId).update({ foto: null });
   salvar("Foto de " + dados.pessoas[pessoaId].nome + " removida.");
 }
-function abrirAcesso(origemOverlay) {
+function preencherPessoasLogin(sel) {
+  if (!sel) return;
+  var atual = sel.value;
+  var livres = pessoasAtivas(dados).filter(function (p) { return p.id !== "p-loy"; });
+  sel.innerHTML = livres.map(function (p) {
+    var ocupado = !!perfis[p.id];
+    return '<option value="' + esc(p.id) + '"' + (ocupado ? " disabled" : "") + '>' +
+      esc(perfilEfetivo(dados, perfis, p.id).nome) + (ocupado ? " (já tem login)" : "") + '</option>';
+  }).join("") || '<option value="">Nenhuma pessoa ainda</option>';
+  if (atual && livres.some(function (p) { return p.id === atual && !perfis[p.id]; })) sel.value = atual;
+}
+function abrirAcesso(origemOverlay, modo) {
   if (usuario) {
     confirmar("Sair da conta?", "Você volta a ser somente leitura até entrar de novo.",
       "Sim, sair", function () { if (auth) auth.signOut(); });
-  } else {
-    retornoAposLogin = origemOverlay || null;
-    mostrarErro("loginErr", "");
-    abrir("loginOverlay");
-    setTimeout(function () { $("loginEmail").focus(); }, 250);
+    return;
   }
+  loginModo = modo === "criar" ? "criar" : "entrar";
+  retornoAposLogin = origemOverlay || null;
+  mostrarErro("loginErr", "");
+  $("loginTitle").textContent = loginModo === "criar" ? "Criar conta da família ✨" : "Entrar 🔐";
+  $("loginHint").textContent = loginModo === "criar"
+    ? "Escolha quem você é e crie sua conta com e-mail e senha. Você cuida só da sua foto e do seu nome — quem lança os valores é o Loy. No iPhone, crie a conta pelo ícone do app na tela inicial."
+    : "Entre com o seu e-mail e senha. O Loy entra pra lançar; a família entra pra cuidar da própria foto e do nome.";
+  $("loginPessoaWrap").hidden = loginModo !== "criar";
+  if (loginModo === "criar") preencherPessoasLogin($("loginPessoa"));
+  $("btnLoginGo").textContent = loginModo === "criar" ? "Criar conta" : "Entrar";
+  $("btnEsqueciSenha").hidden = loginModo === "criar";
+  $("loginPass").setAttribute("autocomplete", loginModo === "criar" ? "new-password" : "current-password");
+  abrir("loginOverlay");
+  setTimeout(function () { $("loginEmail").focus(); }, 250);
+}
+/* Vínculo conta<->pessoa: o primeiro a reivindicar fica com o nome;
+   as regras do servidor impedem outra conta de tomar o lugar.
+   O Loy pode liberar em Configurações › Gerenciar. */
+function reivindicar(pessoaId) {
+  if (!usuario || ehAdmin || !pessoaId || !dados.pessoas[pessoaId]) return Promise.resolve(false);
+  if (!perfisRef) { toast("⚠️ Sem conexão agora. Tente de novo em instantes."); return Promise.resolve(false); }
+  var base = perfilEfetivo(dados, perfis, pessoaId);
+  return new Promise(function (resolve) {
+    perfisRef.child(pessoaId).transaction(function (atual) {
+      if (atual) return; /* já tem dono: aborta */
+      return { uid: usuario.uid, nome: base.nome, foto: base.foto || null };
+    }, function (erro, confirmado) {
+      if (erro) {
+        toast(perfisNegado
+          ? "⏳ O login da família ainda está sendo liberado. Tente daqui a pouco."
+          : "⚠️ Não consegui vincular agora. Confira a conexão e tente de novo.");
+        resolve(false);
+      } else if (!confirmado) {
+        toast("⚠️ Esse nome já tem login. Se for você, entre com a sua conta; se não, fale com o Loy.");
+        resolve(false);
+      } else {
+        toast("👋 Pronto, " + base.nome + "! Agora você cuida da sua foto e do seu nome.");
+        resolve(true);
+      }
+      render();
+    });
+  });
 }
 
 /* ---------- salvar na nuvem (só admin; regras conferem no servidor) ---------- */
@@ -1318,7 +1492,7 @@ function mostrarErro(id, msg) {
 /* ---------- lançamento: abrir / salvar ---------- */
 function preencherSelects() {
   $("entryPerson").innerHTML = pessoasAtivas(dados).map(function (p) {
-    return '<option value="' + esc(p.id) + '">' + esc(p.nome) + '</option>';
+    return '<option value="' + esc(p.id) + '">' + esc(perfilEfetivo(dados, perfis, p.id).nome) + '</option>';
   }).join("");
   var cats = Object.keys(dados.categorias).map(function (id) {
     return '<option value="' + esc(id) + '">' + esc(dados.categorias[id].nome) + '</option>';
@@ -1378,7 +1552,7 @@ function renderAlvoGasto() {
   pessoas.forEach(function (p) {
     html += '<button type="button" class="alvoChip' +
       (gastoAlvo === p.id ? " sel" : "") + '" data-alvo="' + esc(p.id) + '">' +
-      esc(p.nome) + '</button>';
+      esc(perfilEfetivo(dados, perfis, p.id).nome) + '</button>';
   });
   $("gastoAlvo").innerHTML = html;
 }
@@ -1391,7 +1565,7 @@ function atualizarPreviewDivisao() {
   var valor = parseValor($("entryValue").value);
   prev.hidden = false;
   prev.textContent = (valor > 0 ? "👥 " + fmtUS(valor) + " pra cada um: " : "👥 O mesmo valor vai pra cada um: ") +
-    (pessoas.length ? pessoas.map(function (p) { return p.nome; }).join(", ") : "—");
+    (pessoas.length ? pessoas.map(function (p) { return perfilEfetivo(dados, perfis, p.id).nome; }).join(", ") : "—");
 }
 function abrirLancamento(tipo, idEditar) {
   if (!ehAdmin) return;
@@ -1565,22 +1739,52 @@ function fazerLogin() {
   var email = $("loginEmail").value.trim();
   var senha = $("loginPass").value;
   if (!email || !senha) return mostrarErro("loginErr", "Preencha e-mail e senha.");
+  var pessoaEscolhida = loginModo === "criar" ? $("loginPessoa").value : null;
+  if (loginModo === "criar") {
+    if (!pessoaEscolhida) return mostrarErro("loginErr", "Escolha quem você é na lista.");
+    if (senha.length < 6) return mostrarErro("loginErr", "A senha precisa ter pelo menos 6 letras ou números.");
+  }
   $("btnLoginGo").disabled = true;
-  $("btnLoginGo").textContent = "Entrando…";
-  auth.signInWithEmailAndPassword(email, senha).then(function () {
+  $("btnLoginGo").textContent = loginModo === "criar" ? "Criando…" : "Entrando…";
+  var promessa = loginModo === "criar"
+    ? auth.createUserWithEmailAndPassword(email, senha)
+    : auth.signInWithEmailAndPassword(email, senha);
+  promessa.then(function () {
     fechar("loginOverlay");
     $("loginPass").value = "";
-    if (retornoAposLogin) { abrir(retornoAposLogin); retornoAposLogin = null; }
+    var voltar = retornoAposLogin; retornoAposLogin = null;
+    if (pessoaEscolhida) {
+      return reivindicar(pessoaEscolhida).then(function () {
+        abrir(voltar || "profileOverlay");
+      });
+    }
+    if (voltar) abrir(voltar);
   }).catch(function (e) {
     var cod = e && e.code ? e.code : "";
     mostrarErro("loginErr",
-      cod.indexOf("wrong-password") >= 0 || cod.indexOf("invalid-credential") >= 0 ||
-      cod.indexOf("user-not-found") >= 0 || cod.indexOf("invalid-email") >= 0
+      cod.indexOf("email-already-in-use") >= 0
+        ? "Esse e-mail já tem conta. Toque em Voltar e entre com a sua senha."
+        : cod.indexOf("weak-password") >= 0
+        ? "Senha muito fraca: use pelo menos 6 letras ou números."
+        : cod.indexOf("wrong-password") >= 0 || cod.indexOf("invalid-credential") >= 0 ||
+          cod.indexOf("user-not-found") >= 0 || cod.indexOf("invalid-email") >= 0
         ? "E-mail ou senha não conferem. Confira e tente de novo."
         : "Não consegui entrar agora. Confira a internet e tente de novo.");
   }).then(function () {
     $("btnLoginGo").disabled = false;
-    $("btnLoginGo").textContent = "Entrar";
+    $("btnLoginGo").textContent = loginModo === "criar" ? "Criar conta" : "Entrar";
+  });
+}
+
+function esqueciSenha() {
+  var email = $("loginEmail").value.trim();
+  if (!email) return mostrarErro("loginErr", "Escreva o seu e-mail aqui em cima e toque de novo em Esqueci minha senha.");
+  if (!sdkOk || !auth) return mostrarErro("loginErr", "Sem conexão agora. Tente de novo em instantes.");
+  auth.sendPasswordResetEmail(email).then(function () {
+    mostrarErro("loginErr", "");
+    toast("📩 Te mandei um e-mail pra criar uma senha nova.");
+  }).catch(function () {
+    mostrarErro("loginErr", "Não consegui mandar o e-mail agora. Confira o endereço e tente de novo.");
   });
 }
 
@@ -1621,9 +1825,12 @@ function ligarEventos() {
   $("btnProfile").addEventListener("click", function () { abrir("profileOverlay"); });
   $("btnSettingsClose").addEventListener("click", function () { fechar("settingsOverlay"); });
   $("btnProfileClose").addEventListener("click", function () { fechar("profileOverlay"); });
-  $("btnSettingsAccess").addEventListener("click", function () { abrirAcesso("settingsOverlay"); });
-  $("btnProfileAccess").addEventListener("click", function () { abrirAcesso("profileOverlay"); });
+  $("btnSettingsAccess").addEventListener("click", function () { abrirAcesso("settingsOverlay", "entrar"); });
+  $("btnSettingsSignup").addEventListener("click", function () { abrirAcesso("settingsOverlay", "criar"); });
+  $("btnProfileAccess").addEventListener("click", function () { abrirAcesso("profileOverlay", "entrar"); });
+  $("btnProfileSignup").addEventListener("click", function () { abrirAcesso("profileOverlay", "criar"); });
   $("btnLoginGo").addEventListener("click", fazerLogin);
+  $("btnEsqueciSenha").addEventListener("click", esqueciSenha);
   $("btnLoginCancel").addEventListener("click", function () { fechar("loginOverlay"); });
   $("loginPass").addEventListener("keydown", function (e) { if (e.key === "Enter") fazerLogin(); });
   $("btnConfirmNo").addEventListener("click", function () { fechar("confirmOverlay"); confirmCb = null; });
@@ -1689,6 +1896,20 @@ function ligarEventos() {
     }
     var tfp = t.closest ? t.closest("[data-tirar-foto-pessoa]") : null;
     if (tfp) { tirarFotoPessoa(tfp.getAttribute("data-tirar-foto-pessoa")); return; }
+    var lib = t.closest ? t.closest("[data-liberar-login]") : null;
+    if (lib) {
+      var lid = lib.getAttribute("data-liberar-login");
+      var lnome = dados.pessoas[lid] ? perfilEfetivo(dados, perfis, lid).nome : "";
+      confirmar("Liberar o login de " + lnome + "?",
+        "A conta que está vinculada a " + lnome + " perde o acesso ao perfil (foto e nome). " +
+        "A foto e o nome atuais ficam como estão, e " + lnome + " pode criar a conta de novo.",
+        "Sim, liberar", function () {
+          if (perfisRef) perfisRef.child(lid).remove().then(function () {
+            toast("🔓 Login de " + lnome + " liberado.");
+          }).catch(function () { toast("⚠️ Não consegui liberar agora. Tente de novo."); });
+        });
+      return;
+    }
     var rp = t.closest ? t.closest("[data-remover-pessoa]") : null;
     if (rp) removerPessoa(rp.getAttribute("data-remover-pessoa"));
   });
@@ -1711,6 +1932,7 @@ function iniciarFirebase() {
     auth = firebase.auth();
     var db = firebase.database();
     dbRef = db.ref("minhaMeta/dados");
+    perfisRef = db.ref("minhaMeta/perfis");
     sdkOk = true;
     try {
       var p = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
@@ -1723,6 +1945,18 @@ function iniciarFirebase() {
       if (ehAdmin && !usuario._avisado) { usuario._avisado = true; toast("👑 Bem-vindo, Loy! Você está no comando."); }
       render();
       talvezSemear();
+    });
+
+    perfisRef.on("value", function (snap) {
+      perfisNegado = false;
+      perfis = normalizarPerfis(snap.val());
+      render();
+    }, function () {
+      /* regras novas ainda não aplicadas: app segue como antes,
+         sem login da família, sem quebrar nada */
+      perfisNegado = true;
+      perfis = {};
+      render();
     });
 
     dbRef.on("value", function (snap) {
