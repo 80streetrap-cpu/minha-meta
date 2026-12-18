@@ -2,7 +2,7 @@
    Network-first pros arquivos do próprio app (pega sempre a versão
    mais nova; cache só offline). Os dados da meta vivem na nuvem
    (Firebase) e NÃO passam por aqui. */
-var CACHE_NAME = 'minha-meta-v12';
+var CACHE_NAME = 'minha-meta-v13';
 var CORE_ASSETS = [
   './',
   './index.html',
