@@ -240,11 +240,17 @@
     box-shadow: inset 0 1px 0 rgba(255,244,205,.4), inset 0 -8px 14px rgba(0,0,0,.35); }
   .settingsBtn.danger { color: #ffb199; border-color: rgba(255,120,90,.55); }
   .accessBtns { display: flex; flex-direction: column; gap: 10px; }
+  .accessBtns .recoverAccessBtn { padding: 16px 14px; font-size: 15.5px; line-height: 1.3; }
+  .recoverBtn { width: 100%; margin-top: 14px; border-radius: 14px; padding: 16px 14px;
+    cursor: pointer; font-size: 16px; line-height: 1.3; font-weight: 900; color: #ffe9a8;
+    background: linear-gradient(180deg, rgba(58,48,24,.96), rgba(20,18,12,.98));
+    border: 1.5px solid rgba(246,201,69,.85);
+    box-shadow: inset 0 1px 0 rgba(255,244,205,.45), inset 0 -8px 14px rgba(0,0,0,.35),
+      0 8px 20px rgba(246,201,69,.18); }
+  .recoverBtn:disabled, .btnSave:disabled { opacity: .62; cursor: wait; }
   .claimLine { display: flex; align-items: center; gap: 10px; margin: 0 0 8px 44px;
     font-size: 13px; font-weight: 700; color: #b9b2a0; }
   .claimLine .ok { color: #2bff7e; }
-  .linkBtn { display: block; margin: 14px auto 0; background: none; border: none;
-    color: #f6c945; font-size: 14.5px; font-weight: 700; cursor: pointer; padding: 8px; }
   .profileTop { display: flex; align-items: center; gap: 15px; margin: 4px 0 6px; }
   .profileAvatar { width: 76px; height: 76px; border-radius: 50%; flex: none; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
@@ -328,6 +334,9 @@
   .formErr { display: none; margin-top: 12px; padding: 10px 13px; border-radius: 11px;
     font-size: 13.5px; line-height: 1.45; color: #ffb199;
     background: rgba(229,16,31,.13); border: 1px solid rgba(255,120,90,.5); }
+  .formOk { display: none; margin-top: 12px; padding: 12px 13px; border-radius: 11px;
+    font-size: 14px; font-weight: 700; line-height: 1.5; color: #baffd2;
+    background: rgba(14,122,56,.22); border: 1px solid rgba(43,255,126,.55); }
   .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
     transform: translate(-50%, 16px); z-index: 80; max-width: 92vw;
     padding: 12px 20px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
@@ -433,7 +442,7 @@
       <h4>Acesso</h4>
       <p class="settingsLine" id="settingsAccessStatus"></p>
       <p class="settingsLine cloudLine">☁️ Os dados ficam salvos na nuvem, não no aparelho: trocou de telefone, é só entrar de novo que volta tudo.</p>
-      <div class="accessBtns"><button class="settingsBtn" id="btnSettingsAccess">🔐 Entrar</button><button class="settingsBtn" id="btnSettingsSignup">✨ Criar conta da família</button></div>
+      <div class="accessBtns"><button class="settingsBtn" id="btnSettingsAccess">🔐 Entrar</button><button class="settingsBtn" id="btnSettingsSignup">✨ Criar conta da família</button><button class="settingsBtn recoverAccessBtn" id="btnSettingsRecover">🔑 Esqueci minha senha — recuperar minha conta</button></div>
     </section>
     <div id="settingsAdmin"></div>
     <div class="sheetBtns">
@@ -454,7 +463,7 @@
       </div>
     </div>
     <div id="profileAdmin"></div>
-    <div class="accessBtns"><button class="settingsBtn" id="btnProfileAccess">🔐 Entrar</button><button class="settingsBtn" id="btnProfileSignup">✨ Criar conta da família</button></div>
+    <div class="accessBtns"><button class="settingsBtn" id="btnProfileAccess">🔐 Entrar</button><button class="settingsBtn" id="btnProfileSignup">✨ Criar conta da família</button><button class="settingsBtn recoverAccessBtn" id="btnProfileRecover">🔑 Esqueci minha senha — recuperar minha conta</button></div>
     <div class="sheetBtns">
       <button class="btnCancel" id="btnProfileClose">Fechar</button>
     </div>
@@ -535,10 +544,11 @@
     <p class="hint" style="color:#d8c98f">☁️ Os dados ficam salvos na nuvem, não no aparelho: trocou de telefone, é só entrar de novo que volta tudo.</p>
     <label class="fld" for="loginEmail">E-mail</label>
     <input id="loginEmail" type="email" autocomplete="username" placeholder="seu e-mail">
-    <label class="fld" for="loginPass">Senha</label>
+    <label class="fld" for="loginPass" id="loginPassLabel">Senha</label>
     <input id="loginPass" type="password" autocomplete="current-password" placeholder="sua senha">
-    <div class="formErr" id="loginErr"></div>
-    <button class="linkBtn" id="btnEsqueciSenha">Esqueci minha senha</button>
+    <div class="formErr" id="loginErr" role="alert"></div>
+    <div class="formOk" id="loginOk" role="status" aria-live="polite"></div>
+    <button type="button" class="recoverBtn" id="btnEsqueciSenha">🔑 Esqueci minha senha — recuperar minha conta</button>
     <div class="sheetBtns">
       <button class="btnCancel" id="btnLoginCancel">Voltar</button>
       <button class="btnSave" id="btnLoginGo">Entrar</button>
@@ -941,7 +951,8 @@ var profileMode = "";        /* "", "admin", "familia", "semVinculo" */
 var perfis = {};             /* /minhaMeta/perfis — vínculo conta<->pessoa */
 var perfisRef = null;
 var perfisNegado = false;    /* regras novas ainda não aplicadas */
-var loginModo = "entrar";    /* "entrar" | "criar" */
+var loginModo = "entrar";    /* "entrar" | "criar" | "recuperar" */
+var recuperandoSenha = false;
 var retornoAposLogin = null;     /* folha pra reabrir depois de entrar */
 var perfilFotoPendente = undefined; /* undefined = sem mexer; null = tirar; texto = foto nova */
 var cadastroFoto = null;     /* foto escolhida na tela de criar conta da família */
@@ -1181,6 +1192,7 @@ function renderConfiguracoes() {
   btn.textContent = usuario ? "Sair da conta" : "🔐 Entrar";
   btn.className = "settingsBtn" + (usuario ? " danger" : "");
   $("btnSettingsSignup").hidden = !!usuario;
+  $("btnSettingsRecover").hidden = !!usuario;
   if (!ehAdmin) {
     /* visitante/outra conta: nenhum controle de gerenciar no DOM */
     if (settingsAdminBuilt) { $("settingsAdmin").innerHTML = ""; settingsAdminBuilt = false; }
@@ -1286,6 +1298,7 @@ function renderPerfil() {
   btn.textContent = usuario ? "Sair da conta" : "🔐 Entrar";
   btn.className = "settingsBtn" + (usuario ? " danger" : "");
   $("btnProfileSignup").hidden = !!usuario;
+  $("btnProfileRecover").hidden = !!usuario;
   if (modo !== profileMode) {
     /* trocou de papel: desmonta o editor anterior (nada de controle
        de um papel sobrando na tela do outro) */
@@ -1533,28 +1546,49 @@ function atualizarPreviewCadastro() {
     ? '<img src="' + esc(foto) + '" alt="Foto de ' + esc(nome) + '">'
     : (nome ? esc(nome.trim().charAt(0).toUpperCase()) : "👤");
 }
+function mostrarSucessoLogin(msg) {
+  var e = $("loginOk");
+  e.textContent = msg || "";
+  e.style.display = msg ? "block" : "none";
+}
+function aplicarModoAcesso() {
+  $("loginTitle").textContent = loginModo === "criar"
+    ? "Criar conta da família ✨"
+    : loginModo === "recuperar" ? "Recuperar minha conta 🔑" : "Entrar 🔐";
+  $("loginHint").textContent = loginModo === "criar"
+    ? "Crie o seu perfil: escolha o seu nome, coloque sua foto se quiser, e-mail e senha — pronto, você já entra no seu perfil. Quem lança os valores é só o Loy. No iPhone, crie a conta pelo ícone do app na tela inicial."
+    : loginModo === "recuperar"
+    ? "Escreva o e-mail da sua conta e toque no botão pra receber um link e criar uma senha nova. Vale pra família e pro Loy."
+    : "Entre com o seu e-mail e senha. O Loy entra pra lançar; a família entra pra cuidar da própria foto e do nome.";
+  $("loginPessoaWrap").hidden = loginModo !== "criar";
+  $("loginPassLabel").hidden = loginModo === "recuperar";
+  $("loginPass").hidden = loginModo === "recuperar";
+  $("btnLoginGo").disabled = false;
+  $("btnLoginGo").textContent = loginModo === "criar"
+    ? "Criar meu perfil ✨"
+    : loginModo === "recuperar" ? "📩 Enviar link pro meu e-mail" : "Entrar";
+  $("btnEsqueciSenha").hidden = loginModo !== "entrar";
+  $("btnEsqueciSenha").disabled = false;
+  $("btnEsqueciSenha").textContent = "🔑 Esqueci minha senha — recuperar minha conta";
+  $("loginEmail").setAttribute("autocomplete", loginModo === "recuperar" ? "email" : "username");
+  $("loginPass").setAttribute("autocomplete", loginModo === "criar" ? "new-password" : "current-password");
+}
 function abrirAcesso(origemOverlay, modo) {
   if (usuario) {
     confirmar("Sair da conta?", "Você volta a ser somente leitura até entrar de novo.",
       "Sim, sair", function () { if (auth) auth.signOut(); });
     return;
   }
-  loginModo = modo === "criar" ? "criar" : "entrar";
+  loginModo = modo === "criar" ? "criar" : modo === "recuperar" ? "recuperar" : "entrar";
   retornoAposLogin = origemOverlay || null;
   mostrarErro("loginErr", "");
-  $("loginTitle").textContent = loginModo === "criar" ? "Criar conta da família ✨" : "Entrar 🔐";
-  $("loginHint").textContent = loginModo === "criar"
-    ? "Crie o seu perfil: escolha o seu nome, coloque sua foto se quiser, e-mail e senha — pronto, você já entra no seu perfil. Quem lança os valores é só o Loy. No iPhone, crie a conta pelo ícone do app na tela inicial."
-    : "Entre com o seu e-mail e senha. O Loy entra pra lançar; a família entra pra cuidar da própria foto e do nome.";
-  $("loginPessoaWrap").hidden = loginModo !== "criar";
+  mostrarSucessoLogin("");
   if (loginModo === "criar") {
     cadastroFoto = null;
     preencherPessoasLogin($("loginPessoa"));
     atualizarPreviewCadastro();
   }
-  $("btnLoginGo").textContent = loginModo === "criar" ? "Criar meu perfil ✨" : "Entrar";
-  $("btnEsqueciSenha").hidden = loginModo === "criar";
-  $("loginPass").setAttribute("autocomplete", loginModo === "criar" ? "new-password" : "current-password");
+  aplicarModoAcesso();
   abrir("loginOverlay");
   setTimeout(function () { $("loginEmail").focus(); }, 250);
 }
@@ -1870,7 +1904,9 @@ function atualizarAdmin() {
     ADMIN_EMAILS.indexOf(usuario.email.trim().toLowerCase()) !== -1);
 }
 function fazerLogin() {
+  if (loginModo === "recuperar") return esqueciSenha();
   mostrarErro("loginErr", "");
+  mostrarSucessoLogin("");
   if (!sdkOk || !auth) {
     return mostrarErro("loginErr", "Sem conexão com o serviço de login agora. Tente de novo em instantes.");
   }
@@ -1923,20 +1959,52 @@ function fazerLogin() {
         ? "E-mail ou senha não conferem. Confira e tente de novo."
         : "Não consegui entrar agora. Confira a internet e tente de novo.");
   }).then(function () {
-    $("btnLoginGo").disabled = false;
-    $("btnLoginGo").textContent = loginModo === "criar" ? "Criar meu perfil ✨" : "Entrar";
+    aplicarModoAcesso();
   });
 }
 
 function esqueciSenha() {
+  if (recuperandoSenha) return;
   var email = $("loginEmail").value.trim();
-  if (!email) return mostrarErro("loginErr", "Escreva o seu e-mail aqui em cima e toque de novo em Esqueci minha senha.");
-  if (!sdkOk || !auth) return mostrarErro("loginErr", "Sem conexão agora. Tente de novo em instantes.");
+  mostrarErro("loginErr", "");
+  mostrarSucessoLogin("");
+  if (!email) {
+    if (loginModo === "entrar") {
+      loginModo = "recuperar";
+      aplicarModoAcesso();
+    }
+    mostrarErro("loginErr", "Escreva o seu e-mail aqui em cima pra recuperar a sua conta.");
+    $("loginEmail").focus();
+    return;
+  }
+  if (!sdkOk || !auth) {
+    return mostrarErro("loginErr", "Sem conexão com o serviço de login agora. Confira a internet e tente de novo em instantes.");
+  }
+  recuperandoSenha = true;
+  $("btnLoginGo").disabled = true;
+  $("btnEsqueciSenha").disabled = true;
+  if (loginModo === "recuperar") $("btnLoginGo").textContent = "Enviando o link…";
+  else $("btnEsqueciSenha").textContent = "Enviando o link…";
   auth.sendPasswordResetEmail(email).then(function () {
     mostrarErro("loginErr", "");
-    toast("📩 Te mandei um e-mail pra criar uma senha nova.");
-  }).catch(function () {
-    mostrarErro("loginErr", "Não consegui mandar o e-mail agora. Confira o endereço e tente de novo.");
+    mostrarSucessoLogin("✅ Enviamos um link pro seu e-mail pra criar uma senha nova. Abra o e-mail e toque no link. Se não aparecer em alguns minutos, olhe também no spam/lixo eletrônico.");
+    toast("📩 Link enviado pro seu e-mail.");
+  }).catch(function (e) {
+    var cod = e && e.code ? e.code : "";
+    mostrarSucessoLogin("");
+    mostrarErro("loginErr",
+      cod.indexOf("user-not-found") >= 0
+        ? "Esse e-mail não está cadastrado. Confira se escreveu o e-mail certo ou crie uma conta da família."
+        : cod.indexOf("invalid-email") >= 0
+        ? "Esse e-mail não parece certo. Confira o endereço e tente de novo."
+        : cod.indexOf("too-many-requests") >= 0
+        ? "Muitas tentativas seguidas. Espere alguns minutos e tente de novo."
+        : cod.indexOf("network-request-failed") >= 0
+        ? "Sem internet agora. Confira a conexão e tente de novo."
+        : "Não consegui mandar o e-mail agora. Confira o endereço e tente de novo em instantes.");
+  }).then(function () {
+    recuperandoSenha = false;
+    aplicarModoAcesso();
   });
 }
 
@@ -1983,8 +2051,10 @@ function ligarEventos() {
   $("btnProfileClose").addEventListener("click", function () { fechar("profileOverlay"); });
   $("btnSettingsAccess").addEventListener("click", function () { abrirAcesso("settingsOverlay", "entrar"); });
   $("btnSettingsSignup").addEventListener("click", function () { abrirAcesso("settingsOverlay", "criar"); });
+  $("btnSettingsRecover").addEventListener("click", function () { abrirAcesso("settingsOverlay", "recuperar"); });
   $("btnProfileAccess").addEventListener("click", function () { abrirAcesso("profileOverlay", "entrar"); });
   $("btnProfileSignup").addEventListener("click", function () { abrirAcesso("profileOverlay", "criar"); });
+  $("btnProfileRecover").addEventListener("click", function () { abrirAcesso("profileOverlay", "recuperar"); });
   $("btnLoginGo").addEventListener("click", fazerLogin);
   $("btnEsqueciSenha").addEventListener("click", esqueciSenha);
   $("loginPessoa").addEventListener("change", atualizarPreviewCadastro);
@@ -2003,6 +2073,11 @@ function ligarEventos() {
     });
   });
   $("btnLoginCancel").addEventListener("click", function () { fechar("loginOverlay"); });
+  $("loginEmail").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    if (loginModo === "recuperar") esqueciSenha();
+    else $("loginPass").focus();
+  });
   $("loginPass").addEventListener("keydown", function (e) { if (e.key === "Enter") fazerLogin(); });
   $("btnConfirmNo").addEventListener("click", function () { fechar("confirmOverlay"); confirmCb = null; });
   $("btnConfirmYes").addEventListener("click", function () {
