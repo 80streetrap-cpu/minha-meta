@@ -147,7 +147,7 @@
     border: 1.5px solid rgba(246,201,69,.4); }
   .chip.sel { color: #1a1405; background: linear-gradient(180deg, #ffe9a8, #f6c945 60%, #d9a521);
     border-color: #ffe9a8; }
-  .txRow { display: flex; align-items: center; gap: 11px; padding: 11px 2px;
+  .txRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 11px; padding: 11px 2px;
     border-top: 1px solid rgba(246,201,69,.16); min-width: 0; }
   .txRow:first-of-type { border-top: none; }
   .txDot { width: 34px; height: 34px; border-radius: 50%; flex: none;
@@ -162,8 +162,16 @@
   .txVal { flex: none; font-size: 15.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
   .txVal.guardado { color: #2bff7e; }
   .txVal.gasto { color: #ff6f61; }
-  .txBtns { display: flex; gap: 6px; flex: none; }
-  .iconBtn { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 14px;
+  .txBtns { display: flex; gap: 7px; flex: none; margin-left: auto; }
+  /* Corrigir bem visível (ordem do Loy 2026-12-17): botão com nome,
+     não só um ícone — alvo grande pro dedo */
+  .btnCorrigir { min-height: 40px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    font-size: 13.5px; font-weight: 800; white-space: nowrap; color: #ffe9a8;
+    background: linear-gradient(180deg, rgba(246,201,69,.22), rgba(246,201,69,.08));
+    border: 1.5px solid rgba(246,201,69,.65);
+    box-shadow: inset 0 1px 0 rgba(255,233,168,.35), 0 2px 8px rgba(0,0,0,.35); }
+  .btnCorrigir:active { transform: scale(.97); }
+  .iconBtn { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 15px;
     background: rgba(255,255,255,.05); border: 1.5px solid rgba(246,201,69,.45); color: #f6c945; }
   .iconBtn.del { color: #ff8a7a; border-color: rgba(255,120,90,.5); }
   .empty { text-align: center; color: #b9b2a0; font-size: 13.5px; padding: 10px 8px 8px; line-height: 1.45; }
@@ -971,7 +979,7 @@ function renderHistorico() {
       (l.grupoId ? " · 👥 mesmo valor pra todos (" + l.grupoQtd + ")" : "");
     var botoes = ehAdmin
       ? '<div class="txBtns">' +
-          '<button class="iconBtn" data-editar="' + esc(l.id) + '" title="Editar" aria-label="Editar">✎</button>' +
+          '<button class="btnCorrigir" data-editar="' + esc(l.id) + '" title="Corrigir valor" aria-label="Corrigir lançamento de ' + esc(nome) + '">✏️ Corrigir</button>' +
           '<button class="iconBtn del" data-apagar="' + esc(l.id) + '" title="Apagar" aria-label="Apagar">🗑</button>' +
         '</div>'
       : "";
@@ -1296,11 +1304,19 @@ function aplicarTipo() {
      na folha — "Todos" (mesmo valor pra cada um) ou o nome da pessoa */
   $("personWrap").hidden = tipoLanc !== "guardado";
   $("gastoAlvoWrap").hidden = tipoLanc !== "gasto";
-  $("entryHint").textContent = tipoLanc === "gasto"
-    ? (editandoId ? "Editando um lançamento só — os dos outros não mudam."
-                  : "Toque em Todos e o mesmo valor vai pra cada um — ou toque no nome de quem é o gasto.")
-    : "Guardado soma na barrinha da meta. Gasto entra nas contas.";
-  if (tipoLanc === "guardado") atualizarHintGuardado();
+  if (editandoId && dados.lancamentos[editandoId]) {
+    /* corrigir: deixa claro que muda SÓ este lançamento/pessoa */
+    var le = dados.lancamentos[editandoId];
+    var donoE = dados.pessoas[le.pessoaId] ? dados.pessoas[le.pessoaId].nome : "";
+    $("entryHint").textContent = le.grupoId
+      ? "Esse valor foi lançado pra todos de uma vez — corrigir aqui muda só o de " + donoE + ". Os dos outros ficam como estão."
+      : "Corrigindo o lançamento de " + donoE + " — muda só este, os outros não mexem.";
+  } else {
+    $("entryHint").textContent = tipoLanc === "gasto"
+      ? "Toque em Todos e o mesmo valor vai pra cada um — ou toque no nome de quem é o gasto."
+      : "Guardado soma na barrinha da meta. Gasto entra nas contas.";
+    if (tipoLanc === "guardado") atualizarHintGuardado();
+  }
   if (tipoLanc === "gasto") renderAlvoGasto();
   atualizarPreviewDivisao();
 }
@@ -1358,7 +1374,8 @@ function abrirLancamento(tipo, idEditar) {
     var l = dados.lancamentos[editandoId];
     tipoLanc = l.tipo;
     gastoAlvo = l.pessoaId;   /* editar é sempre uma parte/pessoa só */
-    $("entryTitle").textContent = "Editar lançamento";
+    $("entryTitle").textContent = "✏️ Corrigir lançamento";
+    $("btnEntrySave").textContent = "Salvar correção";
     $("entryPerson").value = l.pessoaId;
     $("entryValue").value = String(l.valor).replace(".", ",");
     if (l.categoriaId) $("entryCat").value = l.categoriaId;
@@ -1368,6 +1385,7 @@ function abrirLancamento(tipo, idEditar) {
     tipoLanc = tipo;
     gastoAlvo = "todos";   /* gasto novo já abre no botão "Todos" */
     $("entryTitle").textContent = tipo === "guardado" ? "💚 Guardado" : "🧾 Gasto";
+    $("btnEntrySave").textContent = "Salvar";
     $("entryValue").value = "";
     $("entryDate").value = hojeISO();
     $("entryNote").value = "";
@@ -1376,7 +1394,10 @@ function abrirLancamento(tipo, idEditar) {
   }
   aplicarTipo();
   abrir("entryOverlay");
-  setTimeout(function () { $("entryValue").focus(); }, 250);
+  setTimeout(function () {
+    $("entryValue").focus();
+    if (editandoId) $("entryValue").select(); /* valor já marcado pra digitar por cima */
+  }, 250);
 }
 function salvarLancamento() {
   if (!ehAdmin) return;
@@ -1420,7 +1441,7 @@ function salvarLancamento() {
   };
   dados.lancamentos[editandoId || novoId("l")] = registro;
   fechar("entryOverlay");
-  salvar(editandoId ? "✅ Lançamento atualizado!" :
+  salvar(editandoId ? "✅ Valor corrigido!" :
     (tipoLanc === "guardado" ? "💚 Guardado! A barrinha agradece." : "🧾 Gasto registrado."));
   editandoId = null;
 }
