@@ -751,6 +751,21 @@
   </div>
 </div>
 
+<!-- modal: senha pra zerar (v24) -->
+<div class="overlay" id="zerarSenhaOverlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3>🔐 Confirme com a sua senha</h3>
+    <p class="hint">Pra zerar todos os dados, digite a senha da sua conta. Sem a senha certa, nada é apagado.</p>
+    <label class="fld" for="zerarSenha">Sua senha</label>
+    <input id="zerarSenha" type="password" autocomplete="current-password" placeholder="sua senha">
+    <div class="formErr" id="zerarSenhaErr" role="alert"></div>
+    <div class="sheetBtns">
+      <button class="btnCancel" id="btnZerarSenhaCancel">Cancelar</button>
+      <button class="btnDanger" id="btnZerarSenhaGo">Zerar tudo</button>
+    </div>
+  </div>
+</div>
+
 <!-- modal: aviso de lançamento novo (v23) -->
 <div class="overlay" id="avisoOverlay">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="avisoTitulo">
@@ -1540,7 +1555,7 @@ function renderConfiguracoes() {
       '</section>' +
       '<section class="settingsSection"><h4>Zerar</h4>' +
         '<p class="settingsLine">Apaga todos os lançamentos (guardado e gasto) de todo mundo. ' +
-        'As pessoas, as fotos, as categorias e as metas ficam.</p>' +
+        'As pessoas, as fotos, as categorias e as metas ficam. Pra confirmar, o app pede a sua senha.</p>' +
         '<button class="settingsBtn danger" id="btnZerarDados">🧹 Zerar todos os dados</button></section>';
     settingsAdminBuilt = true;
     $("btnSettingsEditMeta").addEventListener("click", function () {
@@ -1552,12 +1567,10 @@ function renderConfiguracoes() {
       confirmar("Zerar todos os dados?",
         "Isso apaga " + n + (n === 1 ? " lançamento" : " lançamentos") +
         " (guardado e gasto) de todo mundo: todo mundo volta pra 0% e as contas do mês pra US$ 0. " +
-        "As pessoas, as fotos, as categorias e as metas (a padrão de " + fmtUS(dados.meta) + " e a de cada um) ficam. Não tem como desfazer.",
-        "Sim, zerar tudo",
-        function () {
-          dados.lancamentos = {};
-          salvar("🧹 Dados zerados — todo mundo no 0%.");
-        });
+        "As pessoas, as fotos, as categorias e as metas (a padrão de " + fmtUS(dados.meta) + " e a de cada um) ficam. Não tem como desfazer. " +
+        "Pra confirmar, você vai digitar a sua senha.",
+        "Continuar",
+        function () { abrirSenhaZerar(); });
     });
     $("btnAddPerson").addEventListener("click", adicionarPessoa);
     $("btnAddCat").addEventListener("click", adicionarCategoria);
@@ -1978,6 +1991,37 @@ function confirmar(titulo, texto, rotuloSim, cb) {
   $("btnConfirmYes").textContent = rotuloSim;
   confirmCb = cb;
   abrir("confirmOverlay");
+}
+/* ---------- zerar com senha (v24) ---------- */
+function abrirSenhaZerar() {
+  $("zerarSenha").value = "";
+  mostrarErro("zerarSenhaErr", "");
+  $("btnZerarSenhaGo").disabled = false;
+  abrir("zerarSenhaOverlay");
+  setTimeout(function () { $("zerarSenha").focus(); }, 60);
+}
+function confirmarZerarComSenha() {
+  var senha = $("zerarSenha").value;
+  if (!senha) { mostrarErro("zerarSenhaErr", "Digite a sua senha pra confirmar."); return; }
+  if (!sdkOk || !auth || !usuario || !usuario.email) {
+    mostrarErro("zerarSenhaErr", "Você precisa estar logado na sua conta pra zerar. Nada foi apagado.");
+    return;
+  }
+  var btn = $("btnZerarSenhaGo");
+  btn.disabled = true;
+  mostrarErro("zerarSenhaErr", "");
+  var cred = firebase.auth.EmailAuthProvider.credential(usuario.email, senha);
+  usuario.reauthenticateWithCredential(cred).then(function () {
+    fechar("zerarSenhaOverlay");
+    $("zerarSenha").value = "";
+    dados.lancamentos = {};
+    salvar("🧹 Dados zerados — todo mundo no 0%.");
+  }).catch(function () {
+    btn.disabled = false;
+    $("zerarSenha").value = "";
+    mostrarErro("zerarSenhaErr", "Senha errada. Nada foi apagado — confira e tente de novo.");
+    $("zerarSenha").focus();
+  });
 }
 function mostrarErro(id, msg) {
   var e = $(id);
@@ -2600,11 +2644,14 @@ function ligarEventos() {
     var rp = t.closest ? t.closest("[data-remover-pessoa]") : null;
     if (rp) removerPessoa(rp.getAttribute("data-remover-pessoa"));
   });
+  $("btnZerarSenhaCancel").addEventListener("click", function () { fechar("zerarSenhaOverlay"); $("zerarSenha").value = ""; });
+  $("btnZerarSenhaGo").addEventListener("click", confirmarZerarComSenha);
+  $("zerarSenha").addEventListener("keydown", function (e) { if (e.key === "Enter") confirmarZerarComSenha(); });
   $("btnAvisoEntendi").addEventListener("click", function () { fecharAvisoLancamento(true); });
   $("avisoOverlay").addEventListener("click", function (e) {
     if (e.target === $("avisoOverlay")) fecharAvisoLancamento(false);
   });
-  ["settingsOverlay", "profileOverlay", "entryOverlay", "metaOverlay", "loginOverlay", "confirmOverlay"].forEach(function (id) {
+  ["settingsOverlay", "profileOverlay", "entryOverlay", "metaOverlay", "loginOverlay", "confirmOverlay", "zerarSenhaOverlay"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === $(id)) fechar(id); });
   });
 }
